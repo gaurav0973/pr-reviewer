@@ -1,356 +1,325 @@
-# PR Reviewer
+<p align="center">
+  <img src="public/icon.jpg" alt="PR Reviewer" width="120" height="120" style="border-radius: 20px;" />
+</p>
 
-[![PR Reviewer — AI-Powered Pull Request Reviews](./public/hero.png)](https://github.com/yourusername/pr-reviewer)
+<h1 align="center">PR Reviewer</h1>
 
-An AI-powered GitHub pull request reviewer that automatically analyzes code changes and posts intelligent review comments on your PRs. Install our GitHub App, and every opened, updated, or reopened pull request gets a comprehensive AI-generated review — no manual sync required.
+<p align="center">
+  <em>An AI-powered code review engine that automatically analyzes your GitHub pull requests and posts actionable feedback — right on the PR.</em>
+</p>
 
-## Description
+<p align="center">
+  <a href="#introduction">Introduction</a> •
+  <a href="#tech-stack">Tech Stack</a> •
+  <a href="#core-logic">Core Logic</a> •
+  <a href="#database-design">Database Design</a> •
+  <a href="#getting-started">Getting Started</a> •
+  <a href="#environment-variables">Environment Variables</a> •
+  <a href="#deployment">Deployment</a>
+</p>
 
-PR Reviewer is a full-stack SaaS application built with Next.js that transforms the code review process. It listens for GitHub pull request webhooks, fetches the PR diff, uses vector search to find the most relevant code context, and generates intelligent reviews using AI. Reviews are posted back to GitHub as PR comments.
+---
 
-Optionally, you can sync an entire repository into Pinecone for richer context — for example, how changed code relates to other files outside the diff. PR reviews work immediately without syncing; repo sync is an enhancement for deeper, cross-file feedback and better contextual analysis.
+## Introduction
 
-The dashboard lets you connect GitHub, browse repositories, track review history, monitor usage, manage billing, and view comprehensive analytics.
+**PR Reviewer** is a full-stack SaaS application that brings AI-powered intelligence to your pull request workflow. Once installed as a GitHub App on your account or organization, it listens for pull request events (`opened`, `synchronize`, `reopened`) via webhooks and kicks off an automated review pipeline.
 
-## Features
+The review engine fetches the PR diff, chunks the code changes, optionally retrieves full codebase context from a vector store, and sends everything to an AI model via OpenRouter. The resulting review — covering **correctness**, **security**, **performance**, **reliability**, **readability**, and **maintainability** — is posted directly as a comment on the pull request.
 
-### Core Functionality
+Users can also **sync entire repositories** into the vector store (Pinecone), giving the AI deeper understanding of the codebase when reviewing changes. The dashboard provides a unified interface to manage repositories, track PR review statuses, view AI feedback, and handle subscription billing.
 
-- **Automatic PR Reviews** — Reviews run on `opened`, `synchronize`, and `reopened` PR events via GitHub webhooks
-- **AI-Generated Feedback** — Structured markdown reviews covering code quality, security, performance, style, and maintainability
-- **GitHub App Integration** — Install on your org or account to access repositories and post review comments
-- **Vector-Based Context** — PR diffs are chunked and indexed in Pinecone for intelligent context retrieval
-- **Optional Repository Sync** — Manually sync entire repositories for enhanced cross-file insights and better review context
-- **Real-Time Webhook Processing** — Instant PR analysis without polling
+**Key Highlights:**
+- 🔄 Fully automated — reviews trigger on every PR event via GitHub webhooks
+- 🧠 Context-aware — optional repo sync gives the AI full codebase understanding
+- ⚡ Async processing — Inngest handles long-running reviews in the background
+- 💳 Usage-based billing — Free tier with rate limits, Pro tier via Razorpay subscriptions
+- 🌗 Dark mode — Full light/dark theme support
 
-### Dashboard & Management
-
-- **Overview Dashboard** — Review statistics, activity tracking, and key metrics
-- **Repository Management** — Browse connected repositories and manage GitHub sync status
-- **Pull Request History** — Track all reviewed PRs, their status, and AI-generated feedback
-- **Review Status Tracking** — Monitor review progress (pending, processing, reviewed, rate-limited)
-- **Settings Management** — Configure GitHub connection and review preferences
-- **Usage Analytics** — Track API usage, review counts, and subscription quota
-
-### Authentication & Billing
-
-- **GitHub OAuth Authentication** — Sign in securely with your GitHub account using Better Auth
-- **Subscription Plans** — Free plan (5 reviews/month, public repos) and Pro plan (unlimited reviews, private repos)
-- **Razorpay Integration** — Secure payment processing and subscription management
-- **Billing Webhooks** — Automatic subscription status updates and renewal tracking
-
-### User Experience
-
-- **Dark Mode Support** — Full theme support across the entire dashboard
-- **Responsive Design** — Optimized for desktop, tablet, and mobile devices
-- **Monospace Typography** — Professional Geist Mono font throughout the interface
-- **Smooth Animations** — Polished transitions and interactive feedback
+---
 
 ## Tech Stack
 
-### Frontend
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Technology</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Framework</strong></td>
+      <td><a href="https://nextjs.org/">Next.js 16</a> (App Router, React 19, TypeScript)</td>
+    </tr>
+    <tr>
+      <td><strong>Database</strong></td>
+      <td><a href="https://www.postgresql.org/">PostgreSQL</a> via <a href="https://www.prisma.io/">Prisma ORM v7</a></td>
+    </tr>
+    <tr>
+      <td><strong>Authentication</strong></td>
+      <td><a href="https://www.better-auth.com/">Better Auth</a> with GitHub OAuth provider</td>
+    </tr>
+    <tr>
+      <td><strong>AI / LLM</strong></td>
+      <td><a href="https://sdk.vercel.ai/">Vercel AI SDK</a> + <a href="https://openrouter.ai/">OpenRouter</a></td>
+    </tr>
+    <tr>
+      <td><strong>Vector Store</strong></td>
+      <td><a href="https://www.pinecone.io/">Pinecone</a> — codebase embeddings & semantic retrieval</td>
+    </tr>
+    <tr>
+      <td><strong>Background Jobs</strong></td>
+      <td><a href="https://www.inngest.com/">Inngest</a> — durable async functions for reviews & syncs</td>
+    </tr>
+    <tr>
+      <td><strong>Billing</strong></td>
+      <td><a href="https://razorpay.com/">Razorpay</a> — subscription management via webhooks</td>
+    </tr>
+    <tr>
+      <td><strong>GitHub API</strong></td>
+      <td><a href="https://github.com/octokit/octokit.js">Octokit</a> — App + Installation-level authentication</td>
+    </tr>
+    <tr>
+      <td><strong>Styling</strong></td>
+      <td><a href="https://tailwindcss.com/">Tailwind CSS v4</a> + <a href="https://ui.shadcn.com/">shadcn/ui</a></td>
+    </tr>
+    <tr>
+      <td><strong>State Management</strong></td>
+      <td><a href="https://tanstack.com/query">TanStack React Query</a></td>
+    </tr>
+    <tr>
+      <td><strong>Deployment</strong></td>
+      <td><a href="https://vercel.com/">Vercel</a></td>
+    </tr>
+  </tbody>
+</table>
 
-| Tool                                                      | Purpose                                 |
-| --------------------------------------------------------- | --------------------------------------- |
-| [Next.js 16](https://nextjs.org/)                         | React framework with App Router         |
-| [React 19](https://react.dev/)                            | UI library                              |
-| [TypeScript](https://www.typescriptlang.org/)             | Type-safe JavaScript                    |
-| [Tailwind CSS 4](https://tailwindcss.com/)                | Utility-first styling with OKLch colors |
-| [shadcn/ui](https://ui.shadcn.com/)                       | Accessible, reusable components         |
-| [TanStack Query](https://tanstack.com/query)              | Server state management and caching     |
-| [Lucide React](https://lucide.dev/)                       | Modern icon library                     |
-| [Recharts](https://recharts.org/)                         | Dashboard analytics charts              |
-| [next-themes](https://github.com/pacocoursey/next-themes) | Dark/light mode switching               |
-| [Sonner](https://sonner.emilkowal.ski/)                   | Toast notifications                     |
+---
 
-### Backend & Infrastructure
+## Core Logic
 
-| Tool                                                                  | Purpose                             |
-| --------------------------------------------------------------------- | ----------------------------------- |
-| [PostgreSQL](https://www.postgresql.org/)                             | Primary database (hosted on Neon)   |
-| [Prisma 7](https://www.prisma.io/)                                    | Type-safe ORM and migrations        |
-| [Better Auth](https://www.better-auth.com/)                           | GitHub OAuth and session management |
-| [Inngest](https://www.inngest.com/)                                   | Reliable background job processing  |
-| [Next.js API Routes](https://nextjs.org/docs/api-routes/introduction) | Serverless backend endpoints        |
+### High Level Design
 
-### AI & Vector Search
+The system is composed of four main flows: **authentication**, **GitHub App installation**, **repository sync**, and **automated PR review**. The diagram below shows how all services connect:
 
-| Tool                                    | Purpose                                  |
-| --------------------------------------- | ---------------------------------------- |
-| [Vercel AI SDK](https://sdk.vercel.ai/) | Unified LLM integration                  |
-| [OpenRouter](https://openrouter.ai/)    | LLM provider with multiple model options |
-| [Pinecone](https://www.pinecone.io/)    | Vector database for semantic code search |
+<p align="center">
+  <img src="public/1.png" alt="High Level Design" width="100%" />
+</p>
 
-### GitHub & Payments
+---
 
-| Tool                                                | Purpose                                     |
-| --------------------------------------------------- | ------------------------------------------- |
-| [Octokit.js](https://github.com/octokit/octokit.js) | GitHub API client for PR operations         |
-| [GitHub App](https://docs.github.com/en/apps)       | Webhook subscriptions and repo access       |
-| [Razorpay](https://razorpay.com/)                   | Subscription billing and payment processing |
+### GitHub App Installation
 
-### Development
+When a user signs in and installs the GitHub App, the installation flow links their account to a GitHub App installation ID. This enables the app to act on their behalf — listing repos, fetching diffs, and posting review comments.
 
-| Tool                                    | Purpose                          |
-| --------------------------------------- | -------------------------------- |
-| [ESLint](https://eslint.org/)           | Code linting                     |
-| [Inngest CLI](https://www.inngest.com/) | Local background job development |
+**Flow:**
+1. User clicks **"Install GitHub App"** on the dashboard
+2. Redirected to GitHub's App installation page
+3. GitHub redirects back to `/api/github/callback` with the `installation_id`
+4. The callback handler links the installation to the authenticated user in the database
+5. The user is redirected to the GitHub settings page on the dashboard
 
-## Project Structure
+<p align="center">
+  <img src="public/2.png" alt="GitHub App Installation Flow" width="100%" />
+</p>
+
+---
+
+### Repository Sync
+
+Users can sync a repository's codebase into Pinecone so the AI reviewer has full project context — not just the diff — when analyzing pull requests.
+
+**Flow:**
+1. User clicks **"Sync"** on a repo in the dashboard
+2. An Inngest event (`repo/sync.requested`) is dispatched
+3. The background function fetches the full Git tree via GitHub API
+4. Code files (`.ts`, `.tsx`, `.py`, `.go`, `.rs`, etc.) under 100KB are filtered
+5. Files are split into **80-line chunks** and upserted into a dedicated Pinecone namespace
+6. The `RepoSync` record is updated with status `synced` and the chunk count
+
+<p align="center">
+  <img src="public/3.png" alt="Repository Sync Flow" width="100%" />
+</p>
+
+---
+
+### GitHub Webhook — Automated PR Review
+
+This is the core pipeline. When a pull request is opened, updated, or reopened, GitHub fires a webhook that triggers the full AI review cycle.
+
+**Flow:**
+1. GitHub sends a `pull_request` webhook to `/api/github/webhook`
+2. The handler **verifies the signature** (`x-hub-signature-256`) using the webhook secret
+3. The PR is saved to the database with status `pending`
+4. User's review quota is checked (free-tier rate limiting)
+5. An Inngest event (`github/pr.received`) is dispatched
+6. The **review function** runs in the background:
+   - Fetches the PR's changed files via GitHub API
+   - Chunks the diff and upserts into a PR-specific Pinecone namespace
+   - Queries the repo-sync namespace for related codebase context (if available)
+   - Sends the diff + context to OpenRouter via the Vercel AI SDK
+   - Posts the AI-generated markdown review as a **comment on the PR**
+   - Updates the PR status to `reviewed` and saves the review text
+
+<p align="center">
+  <img src="public/4.png" alt="GitHub Webhook — PR Review Pipeline" width="100%" />
+</p>
+
+---
+
+## Database Design
+
+The application uses **PostgreSQL** with **Prisma ORM**. The schema is organized around users, authentication, GitHub integrations, pull requests, and repository syncs.
+
+**Core Models:**
+
+| Model | Purpose |
+|---|---|
+| `User` | Profile, plan (`free` / `pro`), Razorpay subscription metadata |
+| `Account` | OAuth account links (GitHub provider) |
+| `Session` | Active user sessions with token + expiry |
+| `GithubInstallation` | 1:1 link between a user and their GitHub App installation ID |
+| `PullRequest` | Tracked PRs — status, review comment, head SHA, base branch |
+| `RepoSync` | Repository sync status, branch, chunk count |
+| `Verification` | Email/token verification records |
+
+**Status Flows:**
 
 ```
-app/
-├── (auth)/                    # Authentication pages
-│   ├── sign-in/              # GitHub login page
-│   └── layout.tsx
-├── (protected)/               # Protected dashboard routes
-│   ├── dashboard/
-│   │   ├── page.tsx          # Dashboard overview
-│   │   ├── github/           # GitHub connection page
-│   │   ├── repos/            # Repository list and sync
-│   │   ├── pull-request/     # PR history and details
-│   │   └── settings/         # User settings
-│   └── layout.tsx
-├── api/                       # API endpoints
-│   ├── webhooks/             # GitHub webhook handlers
-│   ├── billing/              # Razorpay billing webhooks
-│   └── ...
-├── page.tsx                   # Landing page
-└── layout.tsx                 # Root layout
+PR:        pending → processing → reviewed
+                               ↘ rate_limited
 
-features/
-├── auth/                      # Authentication logic
-│   ├── actions/              # Server actions
-│   └── components/
-├── dashboard/                # Dashboard components
-│   ├── components/
-│   └── server/
-├── github/                   # GitHub integration
-│   ├── actions/
-│   ├── components/
-│   └── server/
-├── reviews/                  # PR review pipeline
-│   ├── components/
-│   └── inngest/             # Background job workflows
-├── billing/                  # Subscription & payments
-│   ├── actions/
-│   └── components/
-└── repo-sync/               # Repository indexing
-    ├── components/
-    └── inngest/
-
-components/
-├── ui/                       # shadcn/ui components
-└── provider/                # Context providers
-
-lib/
-├── auth-client.ts           # Better Auth client
-├── db.ts                    # Prisma instance
-├── server-actions.ts        # Reusable server utilities
-└── ...
-
-prisma/
-├── schema.prisma            # Database schema
-└── migrations/              # Migration files
+RepoSync:  pending → syncing → synced
+                            ↘ failed
 ```
 
-## Database Schema
+<p align="center">
+  <img src="public/db.png" alt="Database Schema Design" width="100%" />
+</p>
 
-### Core Models
-
-- **User** — Stores user profile, subscription status, and plan tier
-- **GithubInstallation** — Links user to GitHub App installation
-- **PullRequest** — Tracks PR reviews with status and AI-generated comments
-- **RepoSync** — Tracks repository sync progress and chunk count
-- **Session & Account** — Better Auth authentication records
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-- **Node.js** 20 or higher
-- **PostgreSQL** database (we use Neon for hosting)
-- **GitHub App** — Create a GitHub App for OAuth and webhooks
-- **Pinecone** index — With integrated embeddings model (`llama-text-embed-v2`)
-- **OpenRouter API Key** — For LLM access
-- **Razorpay Account** — For subscription billing
+- **Node.js** ≥ 20
+- **PostgreSQL** database ([Neon](https://neon.tech), [Supabase](https://supabase.com), or local)
+- **GitHub App** with webhook URL configured
+- **Pinecone** account + index
+- **OpenRouter** API key
+- **Razorpay** account (optional for local dev)
 
-### Environment Setup
-
-1. Clone the repository:
+### Installation
 
 ```bash
-git clone https://github.com/yourusername/pr-reviewer.git
+# Clone the repository
+git clone https://github.com/gaurav0973/pr-reviewer.git
 cd pr-reviewer
-```
 
-2. Create `.env.local` with your credentials:
-
-```bash
-# Database
-DATABASE_URL=postgresql://user:password@host/dbname
-
-# Authentication
-BETTER_AUTH_SECRET=your-secret-here
-BETTER_AUTH_URL=http://localhost:3000
-
-# GitHub App
-GITHUB_APP_ID=your-app-id
-GITHUB_CLIENT_ID=your-client-id
-GITHUB_CLIENT_SECRET=your-client-secret
-GITHUB_APP_NAME=your-app-name
-GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----"
-GITHUB_WEBHOOK_SECRET=your-webhook-secret
-NEXT_PUBLIC_GITHUB_PUBLIC_LINK=https://github.com/apps/your-app-name
-
-# AI & Vector Search
-OPENROUTER_API_KEY=your-key
-PINECONE_API_KEY=your-key
-PINECONE_INDEX=your-index-name
-
-# Background Jobs
-INNGEST_DEV=1  # Set to 0 in production
-
-# Billing
-RAZORPAY_KEY_ID=your-key
-RAZORPAY_KEY_SECRET=your-secret
-NEXT_PUBLIC_RAZORPAY_KEY_ID=your-key
-RAZORPAY_PLAN_ID=your-plan-id
-RAZORPAY_WEBHOOK_SECRET=your-webhook-secret
-```
-
-### Installation & Setup
-
-1. Install dependencies:
-
-```bash
+# Install dependencies
 npm install
-```
 
-2. Generate Prisma client:
+# Configure environment
+cp .env.example .env    # then fill in your values
 
-```bash
+# Generate Prisma client
 npm run prisma:generate
-```
 
-3. Run database migrations:
-
-```bash
+# Run migrations
 npm run prisma:migrate
-```
 
-4. Start the development server:
-
-```bash
+# Start dev server
 npm run dev
 ```
 
-5. In a separate terminal, run the Inngest dev server for background jobs:
+### Background Functions
+
+Start the Inngest dev server in a separate terminal:
 
 ```bash
 npx inngest-cli@latest dev
 ```
 
-### First Run
+### Local Webhooks
 
-1. Open [http://localhost:3000](http://localhost:3000)
-2. Click "Get Started" and sign in with GitHub
-3. Install the GitHub App on your repositories
-4. Create or update a pull request to trigger your first AI review
-5. Check the PR comments for the AI-generated review
-
-## How It Works
-
-### Automatic Review Flow
-
-1. **Webhook Event** — GitHub sends a PR event (opened/synchronize/reopened) to your webhook endpoint
-2. **Diff Retrieval** — We fetch the PR diff from GitHub using Octokit
-3. **Chunking** — The diff is split into semantic chunks for vector search
-4. **Context Search** — Pinecone finds the most relevant code context
-5. **AI Generation** — OpenRouter generates a structured review with Vercel AI SDK
-6. **Comment Posting** — The review is posted as a PR comment
-7. **Status Tracking** — Review status is saved in PostgreSQL
-
-### Repository Sync (Optional)
-
-1. User clicks "Sync Repository" in the dashboard
-2. Inngest job fetches all files from the repository
-3. Files are chunked and embedded using Pinecone's integrated model
-4. Chunks are indexed with metadata (file path, line numbers, etc.)
-5. Future PR reviews use this rich context for better analysis
-
-## Scripts
+Use [ngrok](https://ngrok.com/) to expose your local server for GitHub webhooks:
 
 ```bash
-npm run dev          # Start Next.js dev server
-npm run build        # Build for production
-npm run start        # Start production server
-npm run lint         # Run ESLint
-npm run prisma:generate  # Generate Prisma client
-npm run prisma:migrate   # Run database migrations
+ngrok http 3000
 ```
 
-## Deployment
-
-### Vercel (Recommended)
-
-1. Push to GitHub
-2. Connect your Vercel account
-3. Add environment variables in project settings
-4. Deploy
-
-### Self-Hosted
-
-1. Set up a Node.js hosting (Railway, Render, etc.)
-2. Configure PostgreSQL database
-3. Set up environment variables
-4. Deploy with `npm run build && npm start`
-
-## Billing & Plans
-
-### Free Plan
-
-- 5 reviews per month
-- Public repositories only
-- Basic review feedback
-
-### Pro Plan
-
-- Unlimited reviews
-- Private & public repositories
-- Advanced features and priority support
-
-## Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License — see the LICENSE file for details.
-
-## Support
-
-For questions, issues, or feature requests:
-
-- Open an [issue](https://github.com/yourusername/pr-reviewer/issues)
-- Check [existing discussions](https://github.com/yourusername/pr-reviewer/discussions)
-- Email: support@example.com
-
-## Roadmap
-
-- [ ] Custom review rules per repository
-- [ ] Inline code suggestions
-- [ ] Team collaboration features
-- [ ] Review history and trends
-- [ ] Integration with other CI/CD platforms
-- [ ] Custom LLM model support
+Then set your GitHub App webhook URL to:
+`https://<subdomain>.ngrok-free.dev/api/github/webhook`
 
 ---
 
-**Built with ❤️ for better code reviews**
+## Environment Variables
+
+```env
+# ── Database ────────────────────────────────────────
+DATABASE_URL="postgresql://user:password@localhost:5432/pr_reviewer"
+
+# ── Better Auth ─────────────────────────────────────
+BETTER_AUTH_SECRET="your-random-secret"
+BETTER_AUTH_URL="http://localhost:3000"
+
+# ── GitHub OAuth ────────────────────────────────────
+GITHUB_CLIENT_ID="..."
+GITHUB_CLIENT_SECRET="..."
+
+# ── GitHub App ──────────────────────────────────────
+GITHUB_APP_ID="..."
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----"
+GITHUB_WEBHOOK_SECRET="..."
+
+# ── OpenRouter (AI) ────────────────────────────────
+OPENROUTER_API_KEY="..."
+
+# ── Pinecone ───────────────────────────────────────
+PINECONE_API_KEY="..."
+PINECONE_INDEX="..."
+
+# ── Razorpay (Billing) ────────────────────────────
+RAZORPAY_KEY_ID="..."
+RAZORPAY_KEY_SECRET="..."
+RAZORPAY_PLAN_ID="..."
+RAZORPAY_WEBHOOK_SECRET="..."
+
+# ── Inngest ────────────────────────────────────────
+INNGEST_EVENT_KEY="..."
+INNGEST_SIGNING_KEY="..."
+```
+
+---
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
+| `npm run prisma:generate` | Regenerate Prisma client |
+| `npm run prisma:migrate` | Run database migrations |
+
+---
+
+## Deployment
+
+Designed for **Vercel** deployment:
+
+1. Connect the repo to Vercel
+2. Add all environment variables in the Vercel dashboard
+3. Prisma client auto-generates via the `postinstall` script
+4. Set webhook URLs:
+   - **GitHub:** `https://your-domain.vercel.app/api/github/webhook`
+   - **Razorpay:** `https://your-domain.vercel.app/api/razorpay/webhook`
+5. Configure [Inngest Cloud](https://www.inngest.com/) → `https://your-domain.vercel.app/api/inngest`
+
+---
+
+## License
+
+This project is private. All rights reserved.
