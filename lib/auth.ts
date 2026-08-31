@@ -3,7 +3,22 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from 'better-auth/next-js';
 
+const rawAppUrl =
+    process.env.BETTER_AUTH_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://prism.mauryai.in";
+
+const appUrl = rawAppUrl.replace(/\/+$/, "");
+
 export const auth = betterAuth({
+    baseURL: appUrl,
+    trustedOrigins: [
+        "https://prism.mauryai.in",
+        "https://pr-reviewer-ochre.vercel.app",
+        "http://localhost:3000",
+        ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+        ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL] : []),
+    ],
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "postgresql", ...etc
     }),

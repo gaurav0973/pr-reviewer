@@ -325,10 +325,12 @@ Designed for **Vercel** deployment:
 1. Connect the repo to Vercel
 2. Add all environment variables in the Vercel dashboard
 3. Prisma client auto-generates via the `postinstall` script
-4. Set webhook URLs:
-   - **GitHub:** `https://your-domain.vercel.app/api/github/webhook`
-   - **Razorpay:** `https://your-domain.vercel.app/api/razorpay/webhook`
-5. Configure [Inngest Cloud](https://www.inngest.com/) → `https://your-domain.vercel.app/api/inngest`
+4. Set webhook and app URLs:
+   - **Live Production URL:** `https://prism.mauryai.in`
+   - **GitHub Webhook:** `https://prism.mauryai.in/api/github/webhook` (or `https://your-domain.vercel.app/api/github/webhook`)
+   - **GitHub App Callback URL:** `https://prism.mauryai.in/api/auth/callback/github`
+   - **Razorpay Webhook:** `https://prism.mauryai.in/api/razorpay/webhook`
+5. Configure [Inngest Cloud](https://www.inngest.com/) → `https://prism.mauryai.in/api/inngest`
 
 ---
 
