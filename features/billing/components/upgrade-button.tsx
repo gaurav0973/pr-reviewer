@@ -45,8 +45,8 @@ export function UpgradeButton() {
       const checkout = new window.Razorpay({
         key,
         subscription_id: subscriptionId,
-        name: "Chai Code Reviewer",
-        description: "Pro plan — unlimited AI reviews",
+        name: "PRism AI Code Reviewer",
+        description: "Pro plan — unlimited multi-angle AI reviews",
         handler: () => {
           toast.success(
             "Payment successful! Your Pro plan will activate shortly.",
@@ -72,7 +72,7 @@ export function UpgradeButton() {
         disabled={loading}
         className={cn(statusButtonClass.success)}
       >
-        {loading ? "Opening checkout…" : "Upgrade to Pro"}
+        {loading ? "OPENING CHECKOUT…" : "UPGRADE TO PRO PLAN"}
       </Button>
     </>
   );

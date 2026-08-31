@@ -10,7 +10,7 @@ import { getPullRequests } from "@/features/reviews/server/get-pull-requests";
 import { PullRequestList } from "@/features/reviews/components/pull-request-list";
 
 export const metadata: Metadata = {
-  title: "Pull Requests · Dashboard",
+  title: "Pull Requests · PRism",
 };
 
 function PullRequestsNotConnected() {

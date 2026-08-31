@@ -6,7 +6,7 @@ import { DashboardOverviewPanel } from "@/features/dashboard/components/dashboar
 import { getDashboardOverview } from "@/features/dashboard/server/get-dashboard-overview";
 
 export const metadata: Metadata = {
-  title: "Dashboard · Pr Reviewer",
+  title: "Overview · PRism",
 };
 
 export default async function DashboardPage() {

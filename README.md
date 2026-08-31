@@ -1,15 +1,16 @@
 <p align="center">
-  <img src="public/icon.jpg" alt="PR Reviewer" width="120" height="120" style="border-radius: 20px;" />
+  <img src="public/icon.jpg" alt="PRism" width="120" height="120" style="border-radius: 20px;" />
 </p>
 
-<h1 align="center">PR Reviewer</h1>
+<h1 align="center">PRism</h1>
 
 <p align="center">
-  <em>An AI-powered code review engine that automatically analyzes your GitHub pull requests and posts actionable feedback — right on the PR.</em>
+  <em>AI that reviews your pull requests from every angle — automated, context-aware code reviews posted directly to your GitHub PRs.</em>
 </p>
 
 <p align="center">
   <a href="#introduction">Introduction</a> •
+  <a href="#spectral-review-angles">Spectral Angles</a> •
   <a href="#tech-stack">Tech Stack</a> •
   <a href="#core-logic">Core Logic</a> •
   <a href="#database-design">Database Design</a> •
@@ -22,18 +23,29 @@
 
 ## Introduction
 
-**PR Reviewer** is a full-stack SaaS application that brings AI-powered intelligence to your pull request workflow. Once installed as a GitHub App on your account or organization, it listens for pull request events (`opened`, `synchronize`, `reopened`) via webhooks and kicks off an automated review pipeline.
+**PRism** is an advanced AI-powered code review platform that inspects pull requests from multiple architectural dimensions. Installed as a official GitHub App on your personal account or organization, PRism listens for pull request events (`opened`, `synchronize`, `reopened`) via webhooks and triggers an automated multi-angle review pipeline.
 
-The review engine fetches the PR diff, chunks the code changes, optionally retrieves full codebase context from a vector store, and sends everything to an AI model via OpenRouter. The resulting review — covering **correctness**, **security**, **performance**, **reliability**, **readability**, and **maintainability** — is posted directly as a comment on the pull request.
-
-Users can also **sync entire repositories** into the vector store (Pinecone), giving the AI deeper understanding of the codebase when reviewing changes. The dashboard provides a unified interface to manage repositories, track PR review statuses, view AI feedback, and handle subscription billing.
+The review engine parses the PR diff, retrieves semantic codebase context from a vector store (Pinecone), and evaluates the changes through deep reasoning models via OpenRouter. The resulting multi-plane analysis is posted directly as a structured comment on the pull request.
 
 **Key Highlights:**
-- 🔄 Fully automated — reviews trigger on every PR event via GitHub webhooks
-- 🧠 Context-aware — optional repo sync gives the AI full codebase understanding
-- ⚡ Async processing — Inngest handles long-running reviews in the background
-- 💳 Usage-based billing — Free tier with rate limits, Pro tier via Razorpay subscriptions
-- 🌗 Dark mode — Full light/dark theme support
+- 🔄 **Fully Automated** — reviews trigger on every PR event via GitHub webhooks
+- 📐 **5-Angle Spectrum** — Security, Performance, Architecture, Code Quality, and Maintainability
+- 🧠 **Context-Aware** — repository code trees indexed in Pinecone for whole-codebase context
+- ⚡ **Durable Async Processing** — Inngest handles background chunking, reasoning, and commenting
+- 💳 **Usage-Based Billing** — Free tier and unlimited Pro tier managed via Razorpay
+- 🎨 **Bold Typography UI** — High-contrast poster design system built on Next.js 16 & Tailwind CSS v4
+
+---
+
+## Spectral Review Angles
+
+PRism breaks down code inspection into 5 specialized review planes:
+
+1. **Security & Vulnerabilities** — Secret detection, SQL/command injection vectors, OWASP Top 10 vulnerabilities, authentication and authorization flaws.
+2. **Algorithmic Performance** — N+1 database queries, unindexed lookups, memory/heap leaks, asymptotic algorithmic bottlenecks.
+3. **System Architecture** — Module coupling, circular dependencies, boundary leaks, SOLID design principles adherence.
+4. **Code Quality & Idioms** — Strict typing, robust edge case coverage, clean idioms, null safety, exception handling.
+5. **Test & Maintainability** — Untested execution branches, assertion quality, regression risks, readability.
 
 ---
 
@@ -81,7 +93,7 @@ Users can also **sync entire repositories** into the vector store (Pinecone), gi
     </tr>
     <tr>
       <td><strong>Styling</strong></td>
-      <td><a href="https://tailwindcss.com/">Tailwind CSS v4</a> + <a href="https://ui.shadcn.com/">shadcn/ui</a></td>
+      <td><a href="https://tailwindcss.com/">Tailwind CSS v4</a> + Bold Typography Design System</td>
     </tr>
     <tr>
       <td><strong>State Management</strong></td>

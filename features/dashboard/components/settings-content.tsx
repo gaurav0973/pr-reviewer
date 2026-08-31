@@ -1,10 +1,3 @@
-/**
- * Settings page body with Profile and Subscription tabs.
- *
- * Profile fields are read-only (sourced from GitHub). Subscription tab shows
- * plan details, usage, and upgrade/cancel actions via billing components.
- */
-
 "use client";
 
 import { format } from "date-fns";
@@ -36,6 +29,7 @@ import {
   getDisplayName,
   getInitials,
 } from "@/features/auth/components/user-menu";
+import { Check } from "lucide-react";
 
 type SettingsContentProps = {
   profile: SettingsProfile;
@@ -43,12 +37,6 @@ type SettingsContentProps = {
   usage: UsageSummary;
 };
 
-/**
- * Formats a renewal ISO date for display, or returns null when absent.
- *
- * @param renewsAt - Subscription renewal timestamp or null.
- * @returns Formatted date like "June 12, 2026", or null.
- */
 function formatRenewalDate(renewsAt: string | null): string | null {
   if (!renewsAt) {
     return null;
@@ -57,81 +45,84 @@ function formatRenewalDate(renewsAt: string | null): string | null {
   return format(new Date(renewsAt), "MMMM d, yyyy");
 }
 
-/**
- * Maps subscription status enum to a lowercase label for the UI.
- *
- * @param status - `active`, `trialing`, or `canceled`.
- * @returns Display string for the status line.
- */
 function getSubscriptionStatusLabel(
   status: UserSubscription["status"],
 ): string {
   if (status === "active") {
-    return "active";
+    return "ACTIVE";
   }
 
   if (status === "trialing") {
-    return "trialing";
+    return "TRIALING";
   }
 
-  return "canceled";
+  return "CANCELED";
 }
 
-/**
- * Profile tab — avatar, read-only name/email, member since date.
- *
- * @param profile - User profile from GitHub OAuth.
- * @returns Profile card content.
- */
 function ProfileTab({ profile }: { profile: SettingsProfile }) {
   const displayName = getDisplayName(profile);
   const initials = getInitials(profile);
   const memberSince = format(new Date(profile.memberSince), "MMMM d, yyyy");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Profile</CardTitle>
-        <CardDescription>
-          Account information from your GitHub sign-in.
+    <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-6">
+      <div className="h-0.5 w-12 bg-[#FF3D00]" />
+      <CardHeader className="p-0 space-y-1">
+        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+          // ACCOUNT
+        </span>
+        <CardTitle className="text-xl font-bold uppercase tracking-tight text-[#FAFAFA]">
+          USER PROFILE
+        </CardTitle>
+        <CardDescription className="text-xs text-[#737373]">
+          Account credentials synced from your GitHub sign-in.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="p-0 space-y-6">
         <div className="flex items-center gap-4">
-          <Avatar size="lg">
+          <Avatar size="lg" className="rounded-none border border-[#262626]">
             {profile.image ? (
-              <AvatarImage src={profile.image} alt={displayName} />
+              <AvatarImage src={profile.image} alt={displayName} className="rounded-none" />
             ) : null}
-            <AvatarFallback>{initials}</AvatarFallback>
+            <AvatarFallback className="rounded-none font-mono text-sm font-bold bg-[#141414] text-[#FAFAFA]">
+              {initials}
+            </AvatarFallback>
           </Avatar>
-          <div>
-            <p className="font-medium">{displayName}</p>
-            <p className="text-xs text-muted-foreground">{profile.email}</p>
-            <p className="text-xs text-muted-foreground">
+          <div className="space-y-0.5">
+            <p className="font-bold text-sm text-[#FAFAFA]">{displayName}</p>
+            <p className="text-xs font-mono text-[#737373]">{profile.email}</p>
+            <p className="text-[11px] font-mono text-[#737373]">
               Member since {memberSince}
             </p>
           </div>
         </div>
-        <Separator />
+
+        <Separator className="bg-[#262626]" />
+
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="name">Display name</Label>
-            <Input id="name" defaultValue={profile.name} readOnly />
+            <Label htmlFor="name" className="text-xs font-mono uppercase tracking-wider text-[#737373]">
+              Display Name
+            </Label>
+            <Input id="name" defaultValue={profile.name} readOnly className="bg-[#141414]" />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-xs font-mono uppercase tracking-wider text-[#737373]">
+              GitHub Email Address
+            </Label>
             <Input
               id="email"
               type="email"
               defaultValue={profile.email}
               readOnly
+              className="bg-[#141414]"
             />
           </div>
         </div>
       </CardContent>
-      <CardFooter>
-        <p className="text-xs text-muted-foreground">
-          Profile details are managed by GitHub. Update them in your GitHub
+      <CardFooter className="p-0">
+        <p className="text-[11px] font-mono text-[#737373]">
+          Profile details are managed by GitHub OAuth. Update them in your GitHub
           account settings.
         </p>
       </CardFooter>
@@ -139,27 +130,14 @@ function ProfileTab({ profile }: { profile: SettingsProfile }) {
   );
 }
 
-/**
- * Builds the monthly usage summary line for the subscription tab.
- *
- * @param usage - Review count used and optional monthly limit.
- * @returns Sentence describing current usage.
- */
 function getUsageText(usage: UsageSummary): string {
   if (usage.limit === null) {
-    return `${usage.used} reviews used this month (unlimited)`;
+    return `${usage.used} reviews used this month (unlimited capacity)`;
   }
 
   return `${usage.used} / ${usage.limit} reviews used this month`;
 }
 
-/**
- * Subscription tab — plan card, usage, feature list, billing actions.
- *
- * @param subscription - Current plan and billing status.
- * @param usage - Monthly AI review usage counts.
- * @returns Subscription management card.
- */
 function SubscriptionTab({
   subscription,
   usage,
@@ -174,17 +152,12 @@ function SubscriptionTab({
   const isActive =
     subscription.status === "active" || subscription.status === "trialing";
 
-  // Visual styling reflects active vs inactive subscription
-  let cardBorderClass = "border-border";
-  let planTextClass = "text-foreground";
-  let statusTextClass = "text-muted-foreground";
-  let badgeTone: "success" | "neutral" | "warning" = "neutral";
+  let cardBorderClass = "border-[#262626]";
+  let badgeTone: "success" | "neutral" | "warning" | "info" | "danger" = "neutral";
 
-  if (isActive) {
-    cardBorderClass = "border-green-500/25";
-    planTextClass = "text-green-800 dark:text-green-300";
-    statusTextClass = "text-green-700 dark:text-green-400";
-    badgeTone = "success";
+  if (isActive && subscription.plan === "pro") {
+    cardBorderClass = "border-[#FF3D00]";
+    badgeTone = "info";
   }
 
   if (subscription.status === "canceled") {
@@ -192,45 +165,68 @@ function SubscriptionTab({
   }
 
   return (
-    <Card className={cardBorderClass}>
-      <CardHeader>
-        <CardTitle>Subscription</CardTitle>
-        <CardDescription>
-          Manage your plan and billing for AI code reviews.
+    <Card className={cn("border bg-[#0F0F0F] p-6 space-y-6", cardBorderClass)}>
+      <div className="h-0.5 w-12 bg-[#FF3D00]" />
+      <CardHeader className="p-0 space-y-1">
+        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+          // BILLING
+        </span>
+        <CardTitle className="text-xl font-bold uppercase tracking-tight text-[#FAFAFA]">
+          SUBSCRIPTION & USAGE
+        </CardTitle>
+        <CardDescription className="text-xs text-[#737373]">
+          Manage your AI code review allocation and Pro tier membership.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="p-0 space-y-5">
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-4 rounded-none border p-4",
-            isActive
-              ? "border-green-500/30 bg-green-500/5"
-              : "border-border bg-muted/30",
+            "flex flex-wrap items-center justify-between gap-4 border p-4 bg-[#141414]",
+            isActive && subscription.plan === "pro"
+              ? "border-[#FF3D00]/50"
+              : "border-[#262626]",
           )}
         >
-          <div>
-            <p className={cn("font-medium", planTextClass)}>
-              {planDetails.label} plan
+          <div className="space-y-1">
+            <p className="font-bold text-sm text-[#FAFAFA] uppercase font-mono">
+              {planDetails.label} PLAN
             </p>
-            <p className="text-xs text-muted-foreground">
-              Status: <span className={statusTextClass}>{statusLabel}</span>
+            <p className="text-xs font-mono text-[#737373]">
+              STATUS: <span className="text-[#FAFAFA] font-bold">{statusLabel}</span>
             </p>
             {renewalDate ? (
-              <p className="text-xs text-muted-foreground">
-                Renews {renewalDate}
+              <p className="text-xs font-mono text-[#737373]">
+                RENEWS: {renewalDate}
               </p>
             ) : null}
           </div>
           <span className={statusBadge(badgeTone)}>{planDetails.label}</span>
         </div>
-        <p className="text-xs text-muted-foreground">{getUsageText(usage)}</p>
-        <ul className="space-y-2 text-xs text-muted-foreground">
-          {planDetails.features.map((feature) => (
-            <li key={feature}>{feature}</li>
-          ))}
-        </ul>
+
+        <div className="p-3 border border-[#262626] bg-[#0A0A0A] space-y-1">
+          <span className="text-[10px] font-mono uppercase text-[#737373] block">
+            MONTHLY ALLOCATION USAGE
+          </span>
+          <p className="text-xs font-mono text-[#FAFAFA] font-bold">
+            {getUsageText(usage)}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-xs font-mono text-[#737373] uppercase tracking-wider block">
+            INCLUDED FEATURES
+          </span>
+          <ul className="space-y-2 text-xs font-mono text-[#FAFAFA]">
+            {planDetails.features.map((feature) => (
+              <li key={feature} className="flex items-center gap-2">
+                <Check className="size-3.5 text-[#FF3D00]" />
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
+      <CardFooter className="p-0 flex flex-wrap gap-3 pt-2">
         {subscription.plan === "free" ? <UpgradeButton /> : null}
         {subscription.plan === "pro" ? (
           <CancelSubscriptionButton
@@ -242,25 +238,17 @@ function SubscriptionTab({
   );
 }
 
-/**
- * Settings page with tabbed Profile and Subscription sections.
- *
- * @param profile - User profile data from the server.
- * @param subscription - Billing subscription state.
- * @param usage - Monthly review usage summary.
- * @returns Tabbed settings UI below `DashboardHeader`.
- */
 export function SettingsContent({
   profile,
   subscription,
   usage,
 }: SettingsContentProps) {
   return (
-    <div className="flex flex-1 flex-col p-6">
+    <div className="flex flex-1 flex-col p-6 lg:p-8 bg-[#0A0A0A]">
       <Tabs defaultValue="profile" className="w-full max-w-2xl">
         <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="subscription">Subscription</TabsTrigger>
+          <TabsTrigger value="profile">PROFILE</TabsTrigger>
+          <TabsTrigger value="subscription">SUBSCRIPTION & BILLING</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="mt-6 space-y-6">

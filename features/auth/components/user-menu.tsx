@@ -58,11 +58,13 @@ function UserAvatar({
   size?: "default" | "sm" | "lg";
 }) {
   return (
-    <Avatar size={size}>
+    <Avatar size={size} className="rounded-none border border-[#262626]">
       {user.image ? (
-        <AvatarImage src={user.image} alt={getDisplayName(user)} />
+        <AvatarImage src={user.image} alt={getDisplayName(user)} className="rounded-none" />
       ) : null}
-      <AvatarFallback>{getInitials(user)}</AvatarFallback>
+      <AvatarFallback className="rounded-none font-mono text-xs font-bold bg-[#141414] text-[#FAFAFA]">
+        {getInitials(user)}
+      </AvatarFallback>
     </Avatar>
   );
 }
@@ -93,7 +95,7 @@ export function UserMenu({
           <Button
             variant="ghost"
             size="icon"
-            className={cn("rounded-full", className)}
+            className={cn("rounded-none", className)}
             aria-label="Open account menu"
           >
             <UserAvatar user={user} size="default" />
@@ -101,40 +103,43 @@ export function UserMenu({
         ) : (
           <Button
             variant="ghost"
-            className={cn("h-9 gap-2 px-2", className)}
+            className={cn("h-10 gap-2 px-2 rounded-none border border-transparent hover:border-[#262626]", className)}
             aria-label="Open account menu"
           >
             <UserAvatar user={user} size="sm" />
-            <span className="max-w-32 truncate text-left text-xs font-medium">
+            <span className="max-w-32 truncate text-left text-xs font-mono font-medium text-[#FAFAFA]">
               {displayName}
             </span>
-            <CaretCircleUpIcon className="size-4 text-muted-foreground" />
+            <CaretCircleUpIcon className="size-3.5 text-[#737373]" />
           </Button>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-60 rounded-none border border-[#262626] bg-[#0F0F0F] p-1">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="p-0 font-normal">
-            <div className="flex items-start gap-2 px-2 py-2">
+            <div className="flex items-start gap-2.5 px-3 py-3 border-b border-[#262626]">
               <UserAvatar user={user} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="truncate text-xs font-medium">{displayName}</p>
+                <p className="truncate text-xs font-bold text-[#FAFAFA]">{displayName}</p>
                 {user.email ? (
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="truncate text-[11px] font-mono text-[#737373]">
                     {user.email}
                   </p>
                 ) : null}
-                <Badge variant="secondary" className="w-fit">
+                <Badge variant={plan.toLowerCase() === "pro" ? "accent" : "outline"} className="w-fit mt-0.5">
                   {plan} plan
                 </Badge>
               </div>
             </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
-            <SignOutIcon />
+        <DropdownMenuGroup className="p-1">
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={handleSignOut}
+            className="rounded-none text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer text-destructive focus:bg-destructive/10"
+          >
+            <SignOutIcon className="size-4 mr-2" />
             Log out
           </DropdownMenuItem>
         </DropdownMenuGroup>

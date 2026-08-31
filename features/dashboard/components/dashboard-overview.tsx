@@ -1,4 +1,5 @@
-"use client"
+"use client";
+
 import Link from "next/link";
 import {
   GitBranchIcon,
@@ -37,7 +38,7 @@ function formatRelativeTime(value: string) {
 }
 
 function getPlanTone(plan: DashboardOverview["subscription"]["plan"]) {
-  return plan === "pro" ? "success" : "neutral";
+  return plan === "pro" ? "info" : "neutral";
 }
 
 function getStatusTone(status: string) {
@@ -68,18 +69,22 @@ function MetricCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card className="border-border/80 bg-background/80">
-      <CardHeader className="space-y-4">
-        <div className="w-fit rounded-none border border-border bg-muted/40 p-2 text-foreground">
+    <Card className="border border-[#262626] bg-[#0F0F0F] p-5 space-y-3 relative hover:border-[#FF3D00] transition-colors">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-[#737373]">
+          // {title}
+        </span>
+        <span className="text-[#FF3D00] p-1 border border-[#262626] bg-[#141414]">
           {icon}
-        </div>
+        </span>
+      </div>
 
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-
-        <CardTitle className="text-2xl">{value}</CardTitle>
-
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
+      <div className="space-y-1">
+        <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-[#FAFAFA] block">
+          {value}
+        </span>
+        <p className="text-xs text-[#737373] leading-relaxed">{description}</p>
+      </div>
     </Card>
   );
 }
@@ -99,15 +104,19 @@ function QuickAction({
     <Button
       asChild
       variant="outline"
-      className="h-auto items-start justify-start gap-3 rounded-none p-4 text-left"
+      className="h-auto w-full items-start justify-start gap-3 rounded-none border border-[#262626] bg-[#0F0F0F] p-4 text-left hover:border-[#FAFAFA] hover:bg-[#FAFAFA] hover:text-[#0A0A0A] group transition-all"
     >
-      <Link href={href}>
-        <span className="mt-0.5 rounded-none border border-border bg-muted/50 p-2">
+      <Link href={href} className="flex items-start gap-3 w-full">
+        <span className="mt-0.5 rounded-none border border-[#262626] bg-[#141414] p-2 text-[#FF3D00] group-hover:text-black group-hover:bg-white group-hover:border-black transition-colors">
           {icon}
         </span>
-        <span className="flex flex-col items-start gap-1">
-          <span className="font-medium">{label}</span>
-          <span className="text-xs text-muted-foreground">{description}</span>
+        <span className="flex flex-col items-start gap-0.5 min-w-0">
+          <span className="font-bold tracking-tight uppercase text-xs">
+            {label}
+          </span>
+          <span className="text-[11px] font-mono text-[#737373] group-hover:text-black/70">
+            {description}
+          </span>
         </span>
       </Link>
     </Button>
@@ -116,19 +125,21 @@ function QuickAction({
 
 function PullRequestEmptyState() {
   return (
-    <Empty className="border-border/60 bg-muted/10 py-10">
+    <Empty className="border border-dashed border-[#262626] bg-[#0F0F0F] py-12">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <RowsIcon />
+        <EmptyMedia variant="icon" className="border border-[#262626] bg-[#141414] text-[#FF3D00]">
+          <RowsIcon className="size-5" />
         </EmptyMedia>
-        <EmptyTitle>No pull requests yet</EmptyTitle>
-        <EmptyDescription>
+        <EmptyTitle className="font-bold uppercase tracking-tight text-sm text-[#FAFAFA]">
+          NO PULL REQUESTS CAPTURED YET
+        </EmptyTitle>
+        <EmptyDescription className="text-xs font-mono text-[#737373] max-w-sm">
           Once the GitHub App receives pull request webhooks, recent reviews and
           queue activity will appear here.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button asChild>
+        <Button asChild size="sm" variant="default">
           <Link href={DASHBOARD_ROUTES.github}>Open GitHub App setup</Link>
         </Button>
       </EmptyContent>
@@ -138,20 +149,22 @@ function PullRequestEmptyState() {
 
 function InstallationEmptyState() {
   return (
-    <Empty className="border-border/60 bg-muted/10 py-10">
+    <Empty className="border border-dashed border-[#262626] bg-[#0F0F0F] py-12">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <GithubLogoIcon />
+        <EmptyMedia variant="icon" className="border border-[#262626] bg-[#141414] text-[#FF3D00]">
+          <GithubLogoIcon className="size-5" />
         </EmptyMedia>
-        <EmptyTitle>Connect the GitHub App</EmptyTitle>
-        <EmptyDescription>
-          Install the app to unlock repository sync, pull request reviews, and
-          dashboard activity.
+        <EmptyTitle className="font-bold uppercase tracking-tight text-sm text-[#FAFAFA]">
+          CONNECT GITHUB REPOSITORIES
+        </EmptyTitle>
+        <EmptyDescription className="text-xs font-mono text-[#737373] max-w-sm">
+          Install the PRism GitHub App to unlock repository sync, multi-angle
+          pull request reviews, and queue tracking.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button asChild>
-          <Link href={DASHBOARD_ROUTES.github}>Go to GitHub App</Link>
+        <Button asChild size="sm" variant="default">
+          <Link href={DASHBOARD_ROUTES.github}>Install GitHub App</Link>
         </Button>
       </EmptyContent>
     </Empty>
@@ -164,78 +177,84 @@ export function DashboardOverviewPanel({
   overview: DashboardOverview;
 }) {
   const installationLabel = overview.installation.connected
-    ? `Connected to ${overview.installation.accountLogin ?? "GitHub"}`
-    : "GitHub App not connected";
+    ? `Installed on @${overview.installation.accountLogin ?? "GitHub"}`
+    : "GitHub App disconnected";
 
   const planLabel = overview.subscription.plan === "pro" ? "Pro" : "Free";
   const planTone = getPlanTone(overview.subscription.plan);
   const reviewsUsed =
     overview.usage.limit === null
       ? `${overview.usage.used} used`
-      : `${overview.usage.used}/${overview.usage.limit} used`;
+      : `${overview.usage.used}/${overview.usage.limit}`;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-8 p-6 lg:p-8 bg-[#0A0A0A]">
+      {/* Top Banner Section */}
       <section className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Card className="overflow-hidden border-border/80 bg-linear-to-br from-background via-background to-muted/30">
-          <CardHeader className="space-y-6">
+        <Card className="border border-[#262626] bg-[#0F0F0F] p-8 space-y-6 relative overflow-hidden">
+          <div className="h-1 w-20 bg-[#FF3D00]" />
+
+          <CardHeader className="space-y-4 p-0">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-2">
-                <Badge
-                  variant="outline"
-                  className="w-fit rounded-none uppercase tracking-[0.2em]"
-                >
-                  Workspace overview
-                </Badge>
-                <CardTitle className="text-3xl">
-                  Review activity, sync state, and billing in one place.
+              <div className="space-y-2 max-w-2xl">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+                  // WORKSPACE STATUS
+                </span>
+                <CardTitle className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#FAFAFA]">
+                  MULTI-ANGLE CODE REVIEW PIPELINE
                 </CardTitle>
-                <CardDescription className="max-w-2xl text-base">
-                  Track the current reviewer workspace, see how many pull
-                  requests have been processed this month, and jump straight to
-                  the sections you use most.
+                <CardDescription className="text-xs sm:text-sm text-[#737373] leading-relaxed">
+                  Track repository syncing health, inspect incoming pull request
+                  webhook queues, and monitor monthly review allocation.
                 </CardDescription>
               </div>
-              <span className={statusBadge(planTone)}>{planLabel} plan</span>
+
+              <span className={statusBadge(planTone)}>
+                {planLabel} PLAN
+              </span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <Button asChild>
-                <Link href={DASHBOARD_ROUTES.pullRequest}>
-                  Open pull requests
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href={DASHBOARD_ROUTES.repos}>Browse repositories</Link>
-              </Button>
-              <Button asChild variant="ghost">
-                <Link href={DASHBOARD_ROUTES.settings}>Settings</Link>
-              </Button>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link href={DASHBOARD_ROUTES.pullRequest}>
+                <Button size="sm" variant="default">
+                  Inspect Pull Requests
+                </Button>
+              </Link>
+              <Link href={DASHBOARD_ROUTES.repos}>
+                <Button size="sm" variant="outline">
+                  Browse Repositories
+                </Button>
+              </Link>
+              <Link href={DASHBOARD_ROUTES.settings}>
+                <Button size="sm" variant="ghost">
+                  Settings
+                </Button>
+              </Link>
             </div>
           </CardHeader>
 
-          <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 pt-4 border-t border-[#262626]">
             <MetricCard
-              title="Reviews this month"
+              title="REVIEWS THIS MONTH"
               value={reviewsUsed}
-              description="Usage is unlimited on Pro and capped on Free."
+              description="Unlimited on Pro plan."
               icon={<ListChecksIcon className="size-4" />}
             />
             <MetricCard
-              title="Pull requests"
+              title="TOTAL PRS"
               value={String(overview.pullRequests.counts.total)}
-              description="Captured from GitHub webhooks and queued for review."
+              description="Webhook-captured PRs."
               icon={<GitBranchIcon className="size-4" />}
             />
             <MetricCard
-              title="Repo syncs"
+              title="REPOS SYNCED"
               value={String(overview.repoSync.total)}
-              description="Repositories that have been synced into the vector store."
+              description="Pinecone vectorized."
               icon={<RowsIcon className="size-4" />}
             />
             <MetricCard
-              title="Subscription"
-              value={planLabel}
+              title="SUBSCRIPTION"
+              value={planLabel.toUpperCase()}
               description={
                 overview.subscription.status === "active"
                   ? "Active billing state."
@@ -243,43 +262,52 @@ export function DashboardOverviewPanel({
               }
               icon={<RocketLaunchIcon className="size-4" />}
             />
-          </CardContent>
+          </div>
         </Card>
 
-        <Card className="border-border/80 bg-background/80">
-          <CardHeader>
-            <CardTitle>Workspace status</CardTitle>
-            <CardDescription>{installationLabel}</CardDescription>
+        {/* Workspace Health Card */}
+        <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-6 flex flex-col justify-between">
+          <CardHeader className="p-0 space-y-1">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00]">
+              // GITHUB INTEGRATION
+            </span>
+            <CardTitle className="text-lg font-bold uppercase tracking-tight text-[#FAFAFA]">
+              INTEGRATION HEALTH
+            </CardTitle>
+            <CardDescription className="text-xs font-mono text-[#737373]">
+              {installationLabel}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+
+          <CardContent className="p-0 space-y-4">
             {overview.installation.connected ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between rounded-none border border-border bg-muted/20 p-4">
+                <div className="flex items-center justify-between border border-[#262626] bg-[#141414] p-3">
                   <div>
-                    <p className="text-sm font-medium">GitHub installation</p>
-                    <p className="text-xs text-muted-foreground">
-                      {overview.installation.accountLogin ??
-                        "Connected account"}
+                    <p className="text-xs font-bold text-[#FAFAFA]">GitHub App</p>
+                    <p className="text-[11px] font-mono text-[#737373]">
+                      @{overview.installation.accountLogin ?? "Connected"}
                     </p>
                   </div>
-                  <Badge variant="outline">Connected</Badge>
+                  <Badge variant="success">ACTIVE</Badge>
                 </div>
-                <div className="grid gap-3">
-                  <div className="rounded-none border border-border p-4">
-                    <p className="text-xs text-muted-foreground">
-                      Pull request review queue
-                    </p>
-                    <p className="text-lg font-medium">
-                      {overview.pullRequests.counts.pending} pending
-                    </p>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="border border-[#262626] bg-[#0A0A0A] p-3 space-y-1">
+                    <span className="text-[10px] font-mono text-[#737373] uppercase block">
+                      QUEUE PENDING
+                    </span>
+                    <span className="text-xl font-bold font-mono text-[#FAFAFA]">
+                      {overview.pullRequests.counts.pending}
+                    </span>
                   </div>
-                  <div className="rounded-none border border-border p-4">
-                    <p className="text-xs text-muted-foreground">
-                      Repository sync health
-                    </p>
-                    <p className="text-lg font-medium">
-                      {overview.repoSync.synced} synced
-                    </p>
+                  <div className="border border-[#262626] bg-[#0A0A0A] p-3 space-y-1">
+                    <span className="text-[10px] font-mono text-[#737373] uppercase block">
+                      VECTORS SYNCED
+                    </span>
+                    <span className="text-xl font-bold font-mono text-green-400">
+                      {overview.repoSync.synced}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -287,33 +315,53 @@ export function DashboardOverviewPanel({
               <InstallationEmptyState />
             )}
           </CardContent>
+
+          <div className="pt-2">
+            <Link href={DASHBOARD_ROUTES.github} className="w-full block">
+              <Button variant="outline" size="sm" className="w-full">
+                Manage GitHub App
+              </Button>
+            </Link>
+          </div>
         </Card>
       </section>
 
+      {/* Bottom Grid: Recent PRs + Quick Actions & Pipeline */}
       <section className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <Card className="border-border/80 bg-background/80">
-          <CardHeader>
-            <CardTitle>Recent pull requests</CardTitle>
-            <CardDescription>
-              Latest webhook-captured pull requests and their review state.
-            </CardDescription>
+        {/* Recent Pull Requests */}
+        <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-6">
+          <CardHeader className="p-0 flex flex-row items-center justify-between">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+                // RECENT ACTIVITY
+              </span>
+              <CardTitle className="text-lg font-bold uppercase tracking-tight text-[#FAFAFA]">
+                LATEST PULL REQUESTS
+              </CardTitle>
+            </div>
+            <Link href={DASHBOARD_ROUTES.pullRequest}>
+              <Button variant="ghost" size="xs" className="font-mono text-[10px]">
+                VIEW ALL →
+              </Button>
+            </Link>
           </CardHeader>
-          <CardContent>
+
+          <CardContent className="p-0">
             {overview.pullRequests.recent.length === 0 ? (
               <PullRequestEmptyState />
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {overview.pullRequests.recent.map((item) => (
                   <article
                     key={item.id}
-                    className="space-y-3 rounded-none border border-border bg-muted/20 p-4"
+                    className="border border-[#262626] bg-[#0A0A0A] p-4 space-y-2 hover:border-[#FAFAFA] transition-colors"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-medium">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-xs sm:text-sm text-[#FAFAFA] truncate">
                           #{item.prNumber} {item.title}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[11px] font-mono text-[#737373]">
                           {item.repoFullName}
                         </p>
                       </div>
@@ -321,20 +369,18 @@ export function DashboardOverviewPanel({
                         {item.status.replace("_", " ")}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span>{item.authorLogin ?? "Unknown author"}</span>
+
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-[#737373]">
+                      <span>@{item.authorLogin ?? "unknown"}</span>
                       <span>•</span>
                       <span>{formatRelativeTime(item.updatedAt)}</span>
                     </div>
+
                     {item.reviewComment ? (
-                      <p className="line-clamp-3 text-sm text-muted-foreground">
+                      <p className="line-clamp-2 text-xs font-mono text-[#737373] bg-[#141414] p-2 border border-[#262626]">
                         {item.reviewComment}
                       </p>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Review not generated yet.
-                      </p>
-                    )}
+                    ) : null}
                   </article>
                 ))}
               </div>
@@ -342,70 +388,76 @@ export function DashboardOverviewPanel({
           </CardContent>
         </Card>
 
+        {/* Quick Actions & Pipeline Status */}
         <div className="space-y-6">
-          <Card className="border-border/80 bg-background/80">
-            <CardHeader>
-              <CardTitle>Quick actions</CardTitle>
-              <CardDescription>
-                Jump to the parts of the app you use when reviewing.
-              </CardDescription>
+          <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+            <CardHeader className="p-0">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+                // SHORTCUTS
+              </span>
+              <CardTitle className="text-lg font-bold uppercase tracking-tight text-[#FAFAFA]">
+                QUICK ACTIONS
+              </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3">
+            <CardContent className="p-0 grid gap-2.5">
               <QuickAction
                 href={DASHBOARD_ROUTES.github}
-                label="Connect GitHub"
-                description="Manage the GitHub App installation."
+                label="CONNECT GITHUB APP"
+                description="Manage authorized repositories & orgs."
                 icon={<GithubLogoIcon className="size-4" />}
               />
               <QuickAction
                 href={DASHBOARD_ROUTES.repos}
-                label="Repositories"
-                description="Sync codebases and inspect repo coverage."
+                label="REPOSITORY REPOS"
+                description="Vectorize trees & inspect sync health."
                 icon={<RowsIcon className="size-4" />}
               />
               <QuickAction
                 href={DASHBOARD_ROUTES.pullRequest}
-                label="Pull requests"
-                description="Open the queue of captured PR events."
+                label="PULL REQUEST QUEUE"
+                description="Inspect multi-angle review comments."
                 icon={<GitBranchIcon className="size-4" />}
               />
               <QuickAction
                 href={DASHBOARD_ROUTES.settings}
-                label="Settings"
-                description="Manage profile and subscription details."
+                label="SETTINGS & PRO PLAN"
+                description="Manage subscription & API limits."
                 icon={<GearIcon className="size-4" />}
               />
             </CardContent>
           </Card>
 
-          <Card className="border-border/80 bg-background/80">
-            <CardHeader>
-              <CardTitle>Review pipeline</CardTitle>
-              <CardDescription>
-                A small snapshot of the current processing state.
-              </CardDescription>
+          {/* Pipeline Snapshot */}
+          <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+            <CardHeader className="p-0">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+                // LIVE METRICS
+              </span>
+              <CardTitle className="text-lg font-bold uppercase tracking-tight text-[#FAFAFA]">
+                REVIEW PIPELINE
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Pending</span>
+            <CardContent className="p-0 space-y-2 text-xs font-mono">
+              <div className="flex items-center justify-between border-b border-[#262626] py-2">
+                <span className="text-[#737373]">QUEUED (PENDING)</span>
                 <span className={statusBadge(getStatusTone("pending"))}>
                   {overview.pullRequests.counts.pending}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Processing</span>
+              <div className="flex items-center justify-between border-b border-[#262626] py-2">
+                <span className="text-[#737373]">AGENT PROCESSING</span>
                 <span className={statusBadge(getStatusTone("processing"))}>
                   {overview.pullRequests.counts.processing}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Reviewed</span>
+              <div className="flex items-center justify-between border-b border-[#262626] py-2">
+                <span className="text-[#737373]">SUCCESSFULLY REVIEWED</span>
                 <span className={statusBadge(getStatusTone("reviewed"))}>
                   {overview.pullRequests.counts.reviewed}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Rate limited</span>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-[#737373]">RATE LIMITED / DELAYED</span>
                 <span className={statusBadge(getStatusTone("rate_limited"))}>
                   {overview.pullRequests.counts.rateLimited}
                 </span>

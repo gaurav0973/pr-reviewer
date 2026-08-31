@@ -41,11 +41,11 @@ import type {
 type Filter = "all" | "pending" | "processing" | "reviewed" | "rate_limited";
 
 const FILTERS: Array<{ value: Filter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "pending", label: "Pending" },
-  { value: "processing", label: "Processing" },
-  { value: "reviewed", label: "Reviewed" },
-  { value: "rate_limited", label: "Rate limited" },
+  { value: "all", label: "ALL" },
+  { value: "pending", label: "PENDING" },
+  { value: "processing", label: "PROCESSING" },
+  { value: "reviewed", label: "REVIEWED" },
+  { value: "rate_limited", label: "RATE LIMITED" },
 ];
 
 function formatRelativeTime(value: string) {
@@ -94,33 +94,35 @@ function StatCard({
   description: string;
 }) {
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardDescription>{title}</CardDescription>
-        <CardTitle className="text-2xl">{value}</CardTitle>
-      </CardHeader>
-      <CardContent className="text-xs text-muted-foreground">
-        {description}
-      </CardContent>
+    <Card className="border border-[#262626] bg-[#0F0F0F] p-5 space-y-2">
+      <span className="text-[10px] font-mono uppercase tracking-widest text-[#737373] block">
+        // {title}
+      </span>
+      <span className="text-3xl font-black font-mono text-[#FAFAFA] tracking-tight block">
+        {value}
+      </span>
+      <p className="text-xs text-[#737373] leading-relaxed">{description}</p>
     </Card>
   );
 }
 
 function PullRequestEmpty() {
   return (
-    <Empty>
+    <Empty className="border border-dashed border-[#262626] bg-[#0F0F0F] py-12">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <FileTextIcon />
+        <EmptyMedia variant="icon" className="border border-[#262626] bg-[#141414] text-[#FF3D00]">
+          <FileTextIcon className="size-5" />
         </EmptyMedia>
-        <EmptyTitle>No pull requests yet</EmptyTitle>
-        <EmptyDescription>
-          Once the GitHub App receives a pull request webhook, the review queue
-          will appear here.
+        <EmptyTitle className="font-bold uppercase tracking-tight text-sm text-[#FAFAFA]">
+          NO PULL REQUESTS CAPTURED YET
+        </EmptyTitle>
+        <EmptyDescription className="text-xs font-mono text-[#737373] max-w-sm">
+          Once the GitHub App receives a pull request webhook, the multi-angle
+          review queue will appear here.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button asChild>
+        <Button asChild size="sm" variant="default">
           <Link href="/dashboard/github">Check GitHub App setup</Link>
         </Button>
       </EmptyContent>
@@ -130,26 +132,29 @@ function PullRequestEmpty() {
 
 function ReviewSnippet({ item }: { item: PullRequestListItem }) {
   return (
-    <Card id={`review-${item.id}`} className="scroll-mt-24">
-      <CardHeader>
+    <Card id={`review-${item.id}`} className="scroll-mt-24 border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+      <div className="h-0.5 w-12 bg-[#FF3D00]" />
+      <CardHeader className="p-0 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle className="text-base">
+            <CardTitle className="text-base font-bold text-[#FAFAFA]">
               #{item.prNumber} {item.title}
             </CardTitle>
-            <CardDescription>{item.repoFullName}</CardDescription>
+            <CardDescription className="text-xs font-mono text-[#737373]">
+              {item.repoFullName} • @{item.authorLogin ?? "unknown"}
+            </CardDescription>
           </div>
           <StatusPill status={item.status} />
         </div>
-        <CardDescription>
+        <p className="text-[11px] font-mono text-[#737373]">
           Reviewed{" "}
           {item.reviewedAt
             ? formatRelativeTime(item.reviewedAt)
             : formatRelativeTime(item.updatedAt)}
-        </CardDescription>
+        </p>
       </CardHeader>
-      <CardContent>
-        <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-none border border-border bg-muted/30 p-4 text-xs leading-6 text-foreground">
+      <CardContent className="p-0">
+        <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-none border border-[#262626] bg-[#0A0A0A] p-4 font-mono text-xs leading-6 text-[#FAFAFA]">
           {item.reviewComment ??
             "No review text was stored for this pull request."}
         </pre>
@@ -199,37 +204,37 @@ export function PullRequestList({ feed }: { feed: PullRequestFeed }) {
   const rows =
     visibleItems.length > 0 ? (
       visibleItems.map((item) => (
-        <TableRow key={item.id}>
+        <TableRow key={item.id} className="hover:bg-[#141414] border-b border-[#262626]">
           <TableCell>
-            <div className="flex flex-col gap-1">
-              <span className="font-medium">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-bold text-xs sm:text-sm text-[#FAFAFA]">
                 #{item.prNumber} {item.title}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-[11px] font-mono text-[#737373]">
                 {item.repoFullName}
               </span>
             </div>
           </TableCell>
-          <TableCell className="text-muted-foreground">
-            {item.authorLogin ?? "Unknown"}
+          <TableCell className="font-mono text-xs text-[#737373]">
+            @{item.authorLogin ?? "unknown"}
           </TableCell>
-          <TableCell className="text-muted-foreground">
+          <TableCell className="font-mono text-xs text-[#737373]">
             {item.baseBranch}
           </TableCell>
           <TableCell>
             <StatusPill status={item.status} />
           </TableCell>
-          <TableCell className="text-muted-foreground">
+          <TableCell className="font-mono text-xs text-[#737373]">
             {formatRelativeTime(item.updatedAt)}
           </TableCell>
           <TableCell className="text-right">
             {item.reviewComment ? (
-              <Button size="sm" variant="outline" asChild>
-                <Link href={`#review-${item.id}`}>Jump to review</Link>
+              <Button size="xs" variant="outline" asChild>
+                <Link href={`#review-${item.id}`}>JUMP TO REVIEW</Link>
               </Button>
             ) : (
-              <Button size="sm" variant="ghost" disabled>
-                No review yet
+              <Button size="xs" variant="ghost" disabled>
+                NO REVIEW YET
               </Button>
             )}
           </TableCell>
@@ -237,52 +242,60 @@ export function PullRequestList({ feed }: { feed: PullRequestFeed }) {
       ))
     ) : (
       <TableRow>
-        <TableCell colSpan={6} className="text-center text-muted-foreground">
-          No pull requests match your filters.
+        <TableCell colSpan={6} className="text-center font-mono text-xs text-[#737373] py-12">
+          NO PULL REQUESTS MATCH YOUR FILTERS.
         </TableCell>
       </TableRow>
     );
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-8 p-6 lg:p-8 bg-[#0A0A0A]">
+      {/* Top Metric Cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total pull requests"
+          title="TOTAL PULL REQUESTS"
           value={counts.all}
-          description="All stored PR events for this GitHub App installation."
+          description="All captured PR webhook events."
         />
         <StatCard
-          title="Pending"
+          title="PENDING IN QUEUE"
           value={counts.pending}
-          description="Waiting to enter the review pipeline."
+          description="Waiting for agent dispatch."
         />
         <StatCard
-          title="Processing"
+          title="PROCESSING"
           value={counts.processing}
-          description="Currently being chunked, reviewed, or commented on."
+          description="Diff chunking & multi-angle analysis."
         />
         <StatCard
-          title="Reviewed"
+          title="COMPLETED REVIEWS"
           value={counts.reviewed}
-          description="Reviews that were generated and posted back to GitHub."
+          description="Posted directly to GitHub PR threads."
         />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pull Requests</CardTitle>
-          <CardDescription>
-            Search the review queue, inspect status, and open the generated
-            review output.
+      {/* Main Table Card */}
+      <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-6">
+        <CardHeader className="p-0">
+          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+            // QUEUE BROWSER
+          </span>
+          <CardTitle className="text-lg font-bold uppercase tracking-tight text-[#FAFAFA]">
+            PULL REQUEST EVENTS
+          </CardTitle>
+          <CardDescription className="text-xs text-[#737373]">
+            Search captured pull requests, inspect review progress, and read
+            stored AI feedback.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+
+        <CardContent className="p-0 space-y-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <Tabs
               value={filter}
               onValueChange={(value) => setFilter(value as Filter)}
             >
-              <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+              <TabsList>
                 {FILTERS.map((item) => (
                   <TabsTrigger key={item.value} value={item.value}>
                     {item.label} ({counts[item.value]})
@@ -296,8 +309,8 @@ export function PullRequestList({ feed }: { feed: PullRequestFeed }) {
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search pull requests…"
-                className="pl-9"
+                placeholder="SEARCH PRS…"
+                className="pl-9 font-mono text-xs uppercase placeholder:normal-case"
               />
             </div>
           </div>
@@ -305,16 +318,16 @@ export function PullRequestList({ feed }: { feed: PullRequestFeed }) {
           {feed.items.length === 0 ? (
             <PullRequestEmpty />
           ) : (
-            <div className="overflow-hidden rounded-none border border-border">
+            <div className="rounded-none border border-[#262626] bg-[#0F0F0F]">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Pull Request</TableHead>
-                    <TableHead>Author</TableHead>
-                    <TableHead>Base branch</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Updated</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
+                    <TableHead>PULL REQUEST</TableHead>
+                    <TableHead>AUTHOR</TableHead>
+                    <TableHead>BASE BRANCH</TableHead>
+                    <TableHead>STATUS</TableHead>
+                    <TableHead>LAST UPDATED</TableHead>
+                    <TableHead className="text-right">ACTION</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>{rows}</TableBody>
@@ -324,12 +337,18 @@ export function PullRequestList({ feed }: { feed: PullRequestFeed }) {
         </CardContent>
       </Card>
 
+      {/* Stored Reviews Section */}
       {reviewedItems.length > 0 ? (
-        <section className="space-y-4">
+        <section className="space-y-4 pt-4">
           <div>
-            <h2 className="text-sm font-medium">Latest reviews</h2>
-            <p className="text-xs text-muted-foreground">
-              Stored AI review comments for the latest reviewed pull requests.
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
+              // STORED AI FEEDBACK
+            </span>
+            <h2 className="text-xl font-bold uppercase tracking-tight text-[#FAFAFA]">
+              LATEST MULTI-ANGLE REVIEWS
+            </h2>
+            <p className="text-xs text-[#737373]">
+              Stored AI review comments posted back to GitHub.
             </p>
           </div>
           <div className="space-y-4">
