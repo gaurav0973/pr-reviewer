@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/provider/theme-provider";
 import { QueryProvider } from "@/components/provider/query-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { Analytics } from "@vercel/analytics/next"
 
 const inter = Inter({
   variable: "--font-inter",
@@ -50,6 +51,7 @@ export default function RootLayout({
       className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable} ${playfair.variable} h-full antialiased dark`}
       suppressHydrationWarning
     >
+      <Analytics />
       <body className="min-h-full flex flex-col bg-[#0A0A0A] text-[#FAFAFA] selection:bg-[#FF3D00] selection:text-black">
         <QueryProvider>
           <ThemeProvider
