@@ -1,7 +1,8 @@
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { DashboardSidebar } from "@/features/dashboard/components/dashboard-sidebar";
+import { Backdrop } from "@/components/chaiui/backdrop";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { UserMenuUser } from "@/features/auth/components/user-menu";
+import { DashboardSidebar } from "@/features/dashboard/components/dashboard-sidebar";
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -14,7 +15,10 @@ export function DashboardShell({ children, user, plan }: DashboardShellProps) {
     <TooltipProvider>
       <SidebarProvider>
         <DashboardSidebar user={user} plan={plan} />
-        <SidebarInset className="min-h-svh">{children}</SidebarInset>
+        <SidebarInset className="relative isolate min-h-svh min-w-0 overflow-x-clip">
+          <Backdrop />
+          {children}
+        </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
   );

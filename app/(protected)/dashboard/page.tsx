@@ -6,7 +6,7 @@ import { DashboardOverviewPanel } from "@/features/dashboard/components/dashboar
 import { getDashboardOverview } from "@/features/dashboard/server/get-dashboard-overview";
 
 export const metadata: Metadata = {
-  title: "Overview · PRism",
+  title: "Overview",
 };
 
 export default async function DashboardPage() {
@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   return (
     <>
       <DashboardHeader
-        title="Dashboard"
+        title="Overview"
         description="Workspace overview for pull requests, review status, and repository sync health."
       />
       <DashboardOverviewPanel overview={overview} />

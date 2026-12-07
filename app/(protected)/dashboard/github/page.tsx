@@ -6,7 +6,7 @@ import { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "GitHub App · PRism",
+  title: "GitHub App",
 };
 
 const DashboardGithubPage = async () => {

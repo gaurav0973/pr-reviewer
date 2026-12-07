@@ -3,7 +3,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { Chip } from "@/components/ui/chip";
+import { SearchInput } from "@/components/ui/search-input";
+import { Segmented } from "@/components/ui/segmented";
+import { PageBody } from "./page-body";
 import {
   Table,
   TableBody,
@@ -12,10 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { githubReposInfiniteQuery } from "@/features/github/lib/repos-query";
 import { DashboardRepo } from "../lib/types";
-import { statusBadge } from "../lib/status-style";
 import { LockIcon, LockKeyOpenIcon, StarIcon } from "@phosphor-icons/react";
 import SyncRepoButton from "@/features/repo-sync/components/sync-repo-button";
 
@@ -96,11 +97,11 @@ export function RepoList() {
   let footer: string | null = null;
 
   if (isFetchingNextPage) {
-    footer = "LOADING MORE REPOSITORIES…";
+    footer = "Loading more repositories…";
   } else if (hasNextPage) {
-    footer = `SHOWING ${repos.length} OF ${totalCount}`;
+    footer = `Showing ${repos.length} of ${totalCount}`;
   } else if (repos.length > 0) {
-    footer = `ALL ${repos.length} REPOSITORIES LOADED`;
+    footer = `All ${repos.length} repositories loaded`;
   }
 
   let rows;
@@ -108,24 +109,24 @@ export function RepoList() {
   if (loading) {
     rows = (
       <TableRow>
-        <TableCell colSpan={7} className="text-center font-mono text-xs text-[#737373] py-12">
-          FETCHING REPOSITORIES FROM GITHUB…
+        <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
+          Fetching repositories from GitHub…
         </TableCell>
       </TableRow>
     );
   } else if (isError) {
     rows = (
       <TableRow>
-        <TableCell colSpan={7} className="text-center font-mono text-xs text-destructive py-12">
-          FAILED TO LOAD REPOSITORIES. PLEASE VERIFY GITHUB PERMISSIONS.
+        <TableCell colSpan={7} className="text-center py-12 text-destructive">
+          Could not load repositories. Check the GitHub App permissions.
         </TableCell>
       </TableRow>
     );
   } else if (visibleRepos.length === 0) {
     rows = (
       <TableRow>
-        <TableCell colSpan={7} className="text-center font-mono text-xs text-[#737373] py-12">
-          NO REPOSITORIES MATCH CURRENT FILTER.
+        <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
+          No repositories match this filter.
         </TableCell>
       </TableRow>
     );
@@ -134,87 +135,77 @@ export function RepoList() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8 bg-[#0A0A0A]">
+    <PageBody className="gap-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs
+        <Segmented
+          label="Filter by visibility"
           value={filter}
-          onValueChange={(value) => setFilter(value as Filter)}
-        >
-          <TabsList>
-            <TabsTrigger value="all">ALL ({counts.all})</TabsTrigger>
-            <TabsTrigger value="public">PUBLIC ({counts.public})</TabsTrigger>
-            <TabsTrigger value="private">
-              PRIVATE ({counts.private})
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Input
-          placeholder="SEARCH REPOSITORIES…"
-          className="max-w-xs font-mono text-xs uppercase placeholder:normal-case"
+          onChange={setFilter}
+          options={[
+            { value: "all", label: `All (${counts.all})` },
+            { value: "public", label: `Public (${counts.public})` },
+            { value: "private", label: `Private (${counts.private})` },
+          ]}
+        />
+        <SearchInput
+          aria-label="Search repositories"
+          placeholder="Search repositories"
+          wrapperClassName="sm:w-64"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
       </div>
 
-      <div className="rounded-none border border-[#262626] bg-[#0F0F0F]">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>REPOSITORY</TableHead>
-              <TableHead>VISIBILITY</TableHead>
-              <TableHead>DEFAULT BRANCH</TableHead>
-              <TableHead>PRIMARY LANGUAGE</TableHead>
-              <TableHead className="text-right">STARS</TableHead>
-              <TableHead className="text-right">LAST UPDATED</TableHead>
-              <TableHead className="text-right">VECTOR SYNC</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>{rows}</TableBody>
-        </Table>
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Repository</TableHead>
+            <TableHead>Visibility</TableHead>
+            <TableHead>Default branch</TableHead>
+            <TableHead>Language</TableHead>
+            <TableHead className="text-right">Stars</TableHead>
+            <TableHead className="text-right">Last updated</TableHead>
+            <TableHead className="text-right">Sync</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{rows}</TableBody>
+      </Table>
 
-      <div
-        ref={loadMoreRef}
-        className="py-3 text-center text-xs font-mono text-[#737373]"
-      >
+      <div ref={loadMoreRef} className="py-3 text-center text-sm text-muted-foreground">
         {footer}
       </div>
-    </div>
+    </PageBody>
   );
 }
 
 function RepoRow({ repo }: { repo: DashboardRepo }) {
-  const tone = repo.visibility === "public" ? "info" : "warning";
-
   return (
-    <TableRow className="hover:bg-[#141414] border-b border-[#262626]">
+    <TableRow>
       <TableCell>
         <div className="flex flex-col">
-          <span className="font-bold text-xs sm:text-sm text-[#FAFAFA]">{repo.name}</span>
-          <span className="text-[11px] font-mono text-[#737373]">{repo.fullName}</span>
+          <span className="font-semibold">{repo.name}</span>
+          <span className="text-xs text-muted-foreground">{repo.fullName}</span>
         </div>
       </TableCell>
       <TableCell>
-        <span className={statusBadge(tone, "gap-1")}>
+        <Chip className="capitalize">
           {repo.visibility === "private" ? (
-            <LockIcon className="size-3" />
+            <LockIcon className="size-3" aria-hidden />
           ) : (
-            <LockKeyOpenIcon className="size-3" />
+            <LockKeyOpenIcon className="size-3" aria-hidden />
           )}
           {repo.visibility}
-        </span>
+        </Chip>
       </TableCell>
-      <TableCell className="font-mono text-xs text-[#737373]">
-        {repo.defaultBranch}
-      </TableCell>
-      <TableCell className="font-mono text-xs text-[#FAFAFA]">{repo.language ?? "—"}</TableCell>
+      <TableCell className="font-mono text-xs text-muted-foreground">{repo.defaultBranch}</TableCell>
+      <TableCell>{repo.language ?? "-"}</TableCell>
       <TableCell className="text-right">
-        <span className="inline-flex items-center justify-end gap-1 font-mono text-xs text-[#737373]">
-          <StarIcon className="size-3 text-amber-500" />
+        <span className="inline-flex items-center gap-1 text-muted-foreground">
+          <StarIcon className="size-3" aria-hidden />
           {repo.stars}
         </span>
       </TableCell>
-      <TableCell className="text-right font-mono text-xs text-[#737373]">
+      <TableCell className="text-right whitespace-nowrap text-muted-foreground">
         {formatDistanceToNow(new Date(repo.updatedAt), { addSuffix: true })}
       </TableCell>
       <TableCell className="text-right">

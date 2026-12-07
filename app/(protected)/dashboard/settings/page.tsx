@@ -5,7 +5,7 @@ import { SettingsContent } from "@/features/dashboard/components/settings-conten
 import { getUserSettings } from "@/features/settings/server/get-settings";
 
 export const metadata: Metadata = {
-  title: "Settings · PRism",
+  title: "Settings",
 };
 
 export default async function DashboardSettingsPage() {

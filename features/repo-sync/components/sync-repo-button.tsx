@@ -60,7 +60,6 @@ const SyncRepoButton = ({
   return (
     <Button
       size="sm"
-      variant="outline"
       disabled={syncing}
       onClick={() => syncRepo.mutate()}
     >

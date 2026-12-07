@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/features/dashboard/components/empty-state";
+import { PageBody } from "@/features/dashboard/components/page-body";
 import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
 import { DASHBOARD_ROUTES } from "@/features/dashboard/lib/routes";
 import { requireAuth } from "@/features/auth/actions";
@@ -10,20 +10,19 @@ import { getPullRequests } from "@/features/reviews/server/get-pull-requests";
 import { PullRequestList } from "@/features/reviews/components/pull-request-list";
 
 export const metadata: Metadata = {
-  title: "Pull Requests · PRism",
+  title: "Pull requests",
 };
 
 function PullRequestsNotConnected() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
-      <p className="text-sm text-muted-foreground">
-        Install the GitHub App first to view the pull requests that have been
-        captured for review.
-      </p>
-      <Button asChild>
-        <Link href={DASHBOARD_ROUTES.github}>Go to GitHub App</Link>
-      </Button>
-    </div>
+    <PageBody>
+      <EmptyState
+        title="Connect GitHub first"
+        description="Install the GitHub App to see pull requests captured for review."
+        href={DASHBOARD_ROUTES.github}
+        action="Go to GitHub App"
+      />
+    </PageBody>
   );
 }
 
@@ -33,7 +32,7 @@ export default async function DashboardPullRequestPage() {
 
   const header = (
     <DashboardHeader
-      title="Pull Requests"
+      title="Pull requests"
       description="Track webhook-captured pull requests, review status, and stored AI feedback."
     />
   );

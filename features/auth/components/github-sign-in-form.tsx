@@ -15,23 +15,10 @@ function GitHubIcon() {
 function SubmitButton() {
   const { pending } = useFormStatus();
 
-  let buttonLabel = "CONTINUE WITH GITHUB";
-  let buttonIcon = <GitHubIcon />;
-
-  if (pending) {
-    buttonLabel = "REDIRECTING TO GITHUB…";
-    buttonIcon = <Spinner className="size-4" />;
-  }
-
   return (
-    <Button
-      type="submit"
-      className="w-full h-12 bg-[#FAFAFA] text-[#0A0A0A] hover:bg-[#FF3D00] hover:text-[#0A0A0A] font-bold tracking-widest uppercase transition-all duration-150 rounded-none border border-[#FAFAFA] hover:border-[#FF3D00]"
-      size="lg"
-      disabled={pending}
-    >
-      {buttonIcon}
-      {buttonLabel}
+    <Button type="submit" variant="solid" size="lg" className="w-full" disabled={pending} iconRight={null}>
+      {pending ? <Spinner label="Redirecting" /> : <GitHubIcon />}
+      {pending ? "Redirecting to GitHub" : "Continue with GitHub"}
     </Button>
   );
 }

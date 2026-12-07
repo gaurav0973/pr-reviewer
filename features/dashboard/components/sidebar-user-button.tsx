@@ -16,7 +16,7 @@ export function SidebarUserButton({ user, plan }: SidebarUserButtonProps) {
           user={user}
           plan={plan}
           variant="profile"
-          className="w-full [&_button]:h-12 [&_button]:w-full [&_button]:justify-start [&_button]:gap-2 [&_button]:px-2"
+          className="w-full justify-start group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:[&>:not([data-slot=avatar])]:hidden"
         />
       </SidebarMenuItem>
     </SidebarMenu>

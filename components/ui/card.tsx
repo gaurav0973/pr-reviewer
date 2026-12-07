@@ -1,101 +1,67 @@
-import * as React from "react"
+import * as React from 'react'
 
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils'
 
-function Card({
-  className,
-  size = "default",
-  ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+/**
+ * The listing card from chaicode.com (routes/udemy UdemyCourseCard): a warm
+ * hairline, a faint fill with a touch of blur, and no shadow. It sits a
+ * little dimmed on wide screens and comes to full on hover; the media zooms
+ * 3% over 300ms.
+ */
+function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card"
-      data-size={size}
       className={cn(
-        "group/card relative flex flex-col gap-(--card-spacing) rounded-none border border-border bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(6)] data-[size=sm]:[--card-spacing:--spacing(4)]",
-        className
+        'card-chai group relative flex flex-col overflow-hidden text-card-foreground sm:opacity-90 sm:hover:opacity-100 sm:has-focus-visible:opacity-100',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+/** An aspect-video frame for the card's image. Pass the <img> as the child. */
+function CardMedia({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      data-slot="card-header"
+      data-slot="card-media"
       className={cn(
-        "group/card-header grid auto-rows-min items-start gap-2 px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
-        className
+        'relative aspect-video w-full shrink-0 overflow-hidden [&>img]:size-full [&>img]:object-cover [&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-[1.03]',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+function CardBody({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="card-body" className={cn('flex min-w-0 flex-1 flex-col gap-1.5 p-4', className)} {...props} />
+}
+
+function CardTitle({ className, ...props }: React.ComponentProps<'h3'>) {
   return (
-    <div
+    <h3
       data-slot="card-title"
-      className={cn("font-heading text-lg font-bold tracking-tight text-foreground", className)}
+      className={cn('font-montserrat text-base leading-snug font-semibold text-gray-900 dark:text-gray-50', className)}
       {...props}
     />
   )
 }
 
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+function CardText({ className, ...props }: React.ComponentProps<'p'>) {
   return (
-    <div
-      data-slot="card-description"
-      className={cn("text-sm text-muted-foreground leading-relaxed", className)}
+    <p
+      data-slot="card-text"
+      className={cn('line-clamp-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400', className)}
       {...props}
     />
   )
 }
 
-function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
+/** Pinned to the bottom: a note or price on the left, the action on the right. */
+function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="card-footer" className={cn('mt-auto flex items-end justify-between gap-3 pt-3', className)} {...props} />
 }
 
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-(--card-spacing)", className)}
-      {...props}
-    />
-  )
-}
-
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn(
-        "flex items-center px-(--card-spacing) [.border-t]:pt-(--card-spacing)",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
-}
-
+export { Card, CardBody, CardFooter, CardMedia, CardText, CardTitle }

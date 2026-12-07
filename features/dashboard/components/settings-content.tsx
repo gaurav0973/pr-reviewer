@@ -7,23 +7,16 @@ import { UpgradeButton } from "@/features/billing/components/upgrade-button";
 import type { UserSubscription } from "@/features/dashboard/lib/types";
 import { PLAN_DETAILS } from "@/features/settings/lib/plan-details";
 
-import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { PageBody } from "@/features/dashboard/components/page-body";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SettingsProfile } from "@/features/settings/types";
 import { UsageSummary } from "@/features/billing/server/usage";
-import { statusBadge } from "../lib/status-style";
 import { CancelSubscriptionButton } from "@/features/billing/components/cancel-subscription-button";
 import {
   getDisplayName,
@@ -49,14 +42,14 @@ function getSubscriptionStatusLabel(
   status: UserSubscription["status"],
 ): string {
   if (status === "active") {
-    return "ACTIVE";
+    return "Active";
   }
 
   if (status === "trialing") {
-    return "TRIALING";
+    return "Trialing";
   }
 
-  return "CANCELED";
+  return "Canceled";
 }
 
 function ProfileTab({ profile }: { profile: SettingsProfile }) {
@@ -65,67 +58,38 @@ function ProfileTab({ profile }: { profile: SettingsProfile }) {
   const memberSince = format(new Date(profile.memberSince), "MMMM d, yyyy");
 
   return (
-    <Card className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-6">
-      <div className="h-0.5 w-12 bg-[#FF3D00]" />
-      <CardHeader className="p-0 space-y-1">
-        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
-          // ACCOUNT
-        </span>
-        <CardTitle className="text-xl font-bold uppercase tracking-tight text-[#FAFAFA]">
-          USER PROFILE
-        </CardTitle>
-        <CardDescription className="text-xs text-[#737373]">
-          Account credentials synced from your GitHub sign-in.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0 space-y-6">
-        <div className="flex items-center gap-4">
-          <Avatar size="lg" className="rounded-none border border-[#262626]">
-            {profile.image ? (
-              <AvatarImage src={profile.image} alt={displayName} className="rounded-none" />
-            ) : null}
-            <AvatarFallback className="rounded-none font-mono text-sm font-bold bg-[#141414] text-[#FAFAFA]">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-          <div className="space-y-0.5">
-            <p className="font-bold text-sm text-[#FAFAFA]">{displayName}</p>
-            <p className="text-xs font-mono text-[#737373]">{profile.email}</p>
-            <p className="text-[11px] font-mono text-[#737373]">
-              Member since {memberSince}
-            </p>
-          </div>
+    <Card className="gap-6 p-6">
+      <div className="space-y-1">
+        <CardTitle>Profile</CardTitle>
+        <p className="text-sm text-muted-foreground">Synced from your GitHub sign-in.</p>
+      </div>
+      <div className="flex items-center gap-4">
+        <Avatar size="lg">
+          {profile.image ? <AvatarImage src={profile.image} alt={displayName} /> : null}
+          <AvatarFallback>{initials}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 space-y-0.5">
+          <p className="truncate text-sm font-semibold">{displayName}</p>
+          <p className="truncate text-sm text-muted-foreground">{profile.email}</p>
+          <p className="text-xs text-muted-foreground">Member since {memberSince}</p>
         </div>
+      </div>
 
-        <Separator className="bg-[#262626]" />
+      <Separator />
 
-        <div className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="name" className="text-xs font-mono uppercase tracking-wider text-[#737373]">
-              Display Name
-            </Label>
-            <Input id="name" defaultValue={profile.name} readOnly className="bg-[#141414]" />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="email" className="text-xs font-mono uppercase tracking-wider text-[#737373]">
-              GitHub Email Address
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              defaultValue={profile.email}
-              readOnly
-              className="bg-[#141414]"
-            />
-          </div>
+      <div className="grid gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="name">Display name</Label>
+          <Input id="name" defaultValue={profile.name} readOnly />
         </div>
-      </CardContent>
-      <CardFooter className="p-0">
-        <p className="text-[11px] font-mono text-[#737373]">
-          Profile details are managed by GitHub OAuth. Update them in your GitHub
-          account settings.
-        </p>
-      </CardFooter>
+        <div className="grid gap-2">
+          <Label htmlFor="email">GitHub email address</Label>
+          <Input id="email" type="email" defaultValue={profile.email} readOnly />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        GitHub manages these details. Update them in your GitHub account settings.
+      </p>
     </Card>
   );
 }
@@ -149,116 +113,62 @@ function SubscriptionTab({
   const renewalDate = formatRenewalDate(subscription.renewsAt);
   const statusLabel = getSubscriptionStatusLabel(subscription.status);
 
-  const isActive =
-    subscription.status === "active" || subscription.status === "trialing";
-
-  let cardBorderClass = "border-[#262626]";
-  let badgeTone: "success" | "neutral" | "warning" | "info" | "danger" = "neutral";
-
-  if (isActive && subscription.plan === "pro") {
-    cardBorderClass = "border-[#FF3D00]";
-    badgeTone = "info";
-  }
-
-  if (subscription.status === "canceled") {
-    badgeTone = "warning";
-  }
+  const statusTone = subscription.status === "canceled" ? "warning" : "success";
 
   return (
-    <Card className={cn("border bg-[#0F0F0F] p-6 space-y-6", cardBorderClass)}>
-      <div className="h-0.5 w-12 bg-[#FF3D00]" />
-      <CardHeader className="p-0 space-y-1">
-        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF3D00] block">
-          // BILLING
-        </span>
-        <CardTitle className="text-xl font-bold uppercase tracking-tight text-[#FAFAFA]">
-          SUBSCRIPTION & USAGE
-        </CardTitle>
-        <CardDescription className="text-xs text-[#737373]">
-          Manage your AI code review allocation and Pro tier membership.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0 space-y-5">
-        <div
-          className={cn(
-            "flex flex-wrap items-center justify-between gap-4 border p-4 bg-[#141414]",
-            isActive && subscription.plan === "pro"
-              ? "border-[#FF3D00]/50"
-              : "border-[#262626]",
-          )}
-        >
-          <div className="space-y-1">
-            <p className="font-bold text-sm text-[#FAFAFA] uppercase font-mono">
-              {planDetails.label} PLAN
-            </p>
-            <p className="text-xs font-mono text-[#737373]">
-              STATUS: <span className="text-[#FAFAFA] font-bold">{statusLabel}</span>
-            </p>
-            {renewalDate ? (
-              <p className="text-xs font-mono text-[#737373]">
-                RENEWS: {renewalDate}
-              </p>
-            ) : null}
-          </div>
-          <span className={statusBadge(badgeTone)}>{planDetails.label}</span>
+    <Card className="gap-6 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <CardTitle>{planDetails.label} plan</CardTitle>
+          {renewalDate ? (
+            <p className="text-sm text-muted-foreground">Renews {renewalDate}</p>
+          ) : null}
         </div>
+        <Chip tone={statusTone}>{statusLabel}</Chip>
+      </div>
 
-        <div className="p-3 border border-[#262626] bg-[#0A0A0A] space-y-1">
-          <span className="text-[10px] font-mono uppercase text-[#737373] block">
-            MONTHLY ALLOCATION USAGE
-          </span>
-          <p className="text-xs font-mono text-[#FAFAFA] font-bold">
-            {getUsageText(usage)}
-          </p>
-        </div>
+      <div className="space-y-1 border-y border-border py-4">
+        <p className="text-sm text-muted-foreground">Usage this month</p>
+        <p className="text-sm font-medium">{getUsageText(usage)}</p>
+      </div>
 
-        <div className="space-y-2">
-          <span className="text-xs font-mono text-[#737373] uppercase tracking-wider block">
-            INCLUDED FEATURES
-          </span>
-          <ul className="space-y-2 text-xs font-mono text-[#FAFAFA]">
-            {planDetails.features.map((feature) => (
-              <li key={feature} className="flex items-center gap-2">
-                <Check className="size-3.5 text-[#FF3D00]" />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </CardContent>
-      <CardFooter className="p-0 flex flex-wrap gap-3 pt-2">
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground">Included</p>
+        <ul className="space-y-2 text-sm">
+          {planDetails.features.map((feature) => (
+            <li key={feature} className="flex items-center gap-2">
+              <Check className="size-4 shrink-0 text-green-700 dark:text-green-400" aria-hidden />
+              {feature}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
         {subscription.plan === "free" ? <UpgradeButton /> : null}
         {subscription.plan === "pro" ? (
-          <CancelSubscriptionButton
-            disabled={subscription.status === "canceled"}
-          />
+          <CancelSubscriptionButton disabled={subscription.status === "canceled"} />
         ) : null}
-      </CardFooter>
+      </div>
     </Card>
   );
 }
 
-export function SettingsContent({
-  profile,
-  subscription,
-  usage,
-}: SettingsContentProps) {
+export function SettingsContent({ profile, subscription, usage }: SettingsContentProps) {
   return (
-    <div className="flex flex-1 flex-col p-6 lg:p-8 bg-[#0A0A0A]">
+    <PageBody>
       <Tabs defaultValue="profile" className="w-full max-w-2xl">
         <TabsList>
-          <TabsTrigger value="profile">PROFILE</TabsTrigger>
-          <TabsTrigger value="subscription">SUBSCRIPTION & BILLING</TabsTrigger>
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="subscription">Subscription and billing</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="profile" className="mt-6 space-y-6">
+        <TabsContent value="profile">
           <ProfileTab profile={profile} />
         </TabsContent>
-
-        <TabsContent value="subscription" className="mt-6 space-y-6">
+        <TabsContent value="subscription">
           <SubscriptionTab subscription={subscription} usage={usage} />
         </TabsContent>
       </Tabs>
-    </div>
+    </PageBody>
   );
 }

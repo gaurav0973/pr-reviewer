@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cancelSubscription } from "@/lib/billing";
-import { statusButtonClass } from "@/features/dashboard/lib/status-style";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type CancelSubscriptionButtonProps = {
   disabled?: boolean;
@@ -17,6 +17,7 @@ export function CancelSubscriptionButton({
 }: CancelSubscriptionButtonProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
 
   async function handleCancel() {
     setLoading(true);
@@ -35,17 +36,28 @@ export function CancelSubscriptionButton({
       toast.error(message);
     } finally {
       setLoading(false);
+      setOpen(false);
     }
   }
 
   return (
-    <Button
-      variant="outline"
-      onClick={handleCancel}
-      disabled={disabled || loading}
-      className={statusButtonClass.danger}
-    >
-      {loading ? "Canceling…" : "Cancel subscription"}
-    </Button>
+    <>
+      <Button variant="destructive" onClick={() => setOpen(true)} disabled={disabled}>
+        Cancel subscription
+      </Button>
+      <ConfirmDialog
+        open={open}
+        title="Cancel your Pro subscription?"
+        confirmLabel="Cancel subscription"
+        busyLabel="Canceling…"
+        cancelLabel="Keep Pro"
+        busy={loading}
+        onConfirm={handleCancel}
+        onCancel={() => setOpen(false)}
+      >
+        Your subscription will not renew. Pro access continues until the renewal
+        date.
+      </ConfirmDialog>
+    </>
   );
 }

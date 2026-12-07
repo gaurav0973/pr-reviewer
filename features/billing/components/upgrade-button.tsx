@@ -4,9 +4,7 @@ import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useState } from "react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { statusButtonClass } from "@/features/dashboard/lib/status-style";
 import { startProSubscription } from "@/lib/billing";
 
 type RazorpayCheckout = new (options: Record<string, unknown>) => {
@@ -46,7 +44,7 @@ export function UpgradeButton() {
         key,
         subscription_id: subscriptionId,
         name: "PRism AI Code Reviewer",
-        description: "Pro plan — unlimited multi-angle AI reviews",
+        description: "Pro plan : unlimited multi-angle AI reviews",
         handler: () => {
           toast.success(
             "Payment successful! Your Pro plan will activate shortly.",
@@ -70,9 +68,8 @@ export function UpgradeButton() {
       <Button
         onClick={handleUpgrade}
         disabled={loading}
-        className={cn(statusButtonClass.success)}
       >
-        {loading ? "OPENING CHECKOUT…" : "UPGRADE TO PRO PLAN"}
+        {loading ? "Opening checkout…" : "Upgrade to Pro"}
       </Button>
     </>
   );

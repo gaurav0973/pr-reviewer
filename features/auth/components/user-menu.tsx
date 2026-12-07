@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,7 +29,7 @@ export type UserMenuTriggerVariant = "compact" | "profile";
 
 type UserMenuProps = {
   user: UserMenuUser;
-  /** `compact` — avatar-only trigger; `profile` — avatar + name in the trigger. */
+  /** `compact` : avatar-only trigger; `profile` : avatar + name in the trigger. */
   variant?: UserMenuTriggerVariant;
   plan?: string;
   className?: string;
@@ -58,11 +58,11 @@ function UserAvatar({
   size?: "default" | "sm" | "lg";
 }) {
   return (
-    <Avatar size={size} className="rounded-none border border-[#262626]">
+    <Avatar size={size}>
       {user.image ? (
-        <AvatarImage src={user.image} alt={getDisplayName(user)} className="rounded-none" />
+        <AvatarImage src={user.image} alt={getDisplayName(user)} />
       ) : null}
-      <AvatarFallback className="rounded-none font-mono text-xs font-bold bg-[#141414] text-[#FAFAFA]">
+      <AvatarFallback className="text-xs">
         {getInitials(user)}
       </AvatarFallback>
     </Avatar>
@@ -95,7 +95,7 @@ export function UserMenu({
           <Button
             variant="ghost"
             size="icon"
-            className={cn("rounded-none", className)}
+            className={className}
             aria-label="Open account menu"
           >
             <UserAvatar user={user} size="default" />
@@ -103,43 +103,38 @@ export function UserMenu({
         ) : (
           <Button
             variant="ghost"
-            className={cn("h-10 gap-2 px-2 rounded-none border border-transparent hover:border-[#262626]", className)}
+            className={cn("h-10 px-2", className)}
             aria-label="Open account menu"
           >
             <UserAvatar user={user} size="sm" />
-            <span className="max-w-32 truncate text-left text-xs font-mono font-medium text-[#FAFAFA]">
+            <span className="max-w-32 truncate text-left">
               {displayName}
             </span>
-            <CaretCircleUpIcon className="size-3.5 text-[#737373]" />
+            <CaretCircleUpIcon className="size-3.5 text-muted-foreground" />
           </Button>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 rounded-none border border-[#262626] bg-[#0F0F0F] p-1">
+      <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="p-0 font-normal">
-            <div className="flex items-start gap-2.5 px-3 py-3 border-b border-[#262626]">
+            <div className="flex items-start gap-2.5 px-3 py-2">
               <UserAvatar user={user} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="truncate text-xs font-bold text-[#FAFAFA]">{displayName}</p>
+                <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
                 {user.email ? (
-                  <p className="truncate text-[11px] font-mono text-[#737373]">
+                  <p className="truncate text-xs text-muted-foreground">
                     {user.email}
                   </p>
                 ) : null}
-                <Badge variant={plan.toLowerCase() === "pro" ? "accent" : "outline"} className="w-fit mt-0.5">
-                  {plan} plan
-                </Badge>
+                <Chip className="mt-0.5 w-fit">{plan} plan</Chip>
               </div>
             </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
-        <DropdownMenuGroup className="p-1">
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={handleSignOut}
-            className="rounded-none text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer text-destructive focus:bg-destructive/10"
-          >
-            <SignOutIcon className="size-4 mr-2" />
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem onSelect={handleSignOut}>
+            <SignOutIcon />
             Log out
           </DropdownMenuItem>
         </DropdownMenuGroup>
