@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/icon.jpg" alt="PRism" width="120" height="120" style="border-radius: 20px;" />
+  <img src="app/icon.svg" alt="PRism" width="120" height="120" />
 </p>
 
 <h1 align="center">PRism</h1>
@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="#introduction">Introduction</a> •
+  <a href="#screenshots">Screenshots</a> •
   <a href="#spectral-review-angles">Spectral Angles</a> •
   <a href="#tech-stack">Tech Stack</a> •
   <a href="#core-logic">Core Logic</a> •
@@ -33,7 +34,63 @@ The review engine parses the PR diff, retrieves semantic codebase context from a
 - 🧠 **Context-Aware** — repository code trees indexed in Pinecone for whole-codebase context
 - ⚡ **Durable Async Processing** — Inngest handles background chunking, reasoning, and commenting
 - 💳 **Usage-Based Billing** — Free tier and unlimited Pro tier managed via Razorpay
-- 🎨 **Bold Typography UI** — High-contrast poster design system built on Next.js 16 & Tailwind CSS v4
+- 🎨 **ChaiUI Design** with dark and light themes, built on Next.js 16 and Tailwind CSS v4
+
+---
+
+## Screenshots
+
+### Landing page
+
+<p align="center">
+  <img src="public/screenshots/landing-dark.png" alt="Landing page in the dark theme" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="public/screenshots/landing-light.png" alt="Light theme" width="100%" />
+      <p align="center">Light theme</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="public/screenshots/sign-in.png" alt="Sign in" width="100%" />
+      <p align="center">Sign in</p>
+    </td>
+  </tr>
+</table>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="public/screenshots/review-angles.png" alt="Review angles" width="100%" />
+      <p align="center">Review angles</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="public/screenshots/pricing.png" alt="Pricing" width="100%" />
+      <p align="center">Pricing</p>
+    </td>
+  </tr>
+</table>
+
+### Dashboard
+
+Dashboard screenshots use sample data.
+
+<p align="center">
+  <img src="public/screenshots/dashboard.png" alt="Dashboard overview" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="public/screenshots/pull-requests.png" alt="Pull requests" width="100%" />
+      <p align="center">Pull requests</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="public/screenshots/settings.png" alt="Settings" width="100%" />
+      <p align="center">Settings</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -93,7 +150,7 @@ PRism breaks down code inspection into 5 specialized review planes:
     </tr>
     <tr>
       <td><strong>Styling</strong></td>
-      <td><a href="https://tailwindcss.com/">Tailwind CSS v4</a> + Bold Typography Design System</td>
+      <td><a href="https://tailwindcss.com/">Tailwind CSS v4</a> + <a href="https://ui.chaicode.com">ChaiUI</a></td>
     </tr>
     <tr>
       <td><strong>State Management</strong></td>
